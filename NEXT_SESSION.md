@@ -1,30 +1,30 @@
-# Next session — nothing mandatory
+# Next session — install GLM-5.4 on this machine
 
-Saved 2026-10-31 11:30 CDT. No-paste resume: when the user says **"resume"**, **"start"** or **"continue where we left off"**, do this and nothing else first:
+Saved 2026-11-28 08:49 CST. No-paste resume: when the user says **"resume"**, **"start"** or **"continue where we left off"**, do this and nothing else first:
 
 1. Read this file and give a **one-line summary** of the saved state.
 2. **Confirm with the user before executing anything** — never auto-run.
 3. Verify each precondition mechanically and report any drift.
 4. Then run the saved prompt. A leading `ultrathink.` cannot fire from a file read, so apply maximum reasoning effort yourself.
 
-Superseded: every earlier prompt (the 2026-08-17 three-SPEC prompt; the 2026-10-31 prompts to land the install.ps1 fix, decide the npx package, and commit the npm removal — all done and pushed). Do not re-run any of them.
+Superseded: every earlier prompt (the 2026-08-17 three-SPEC prompt, and all 2026-10-31 prompts — all done and pushed). Do not re-run any of them.
 
 ---
 
 ## THE SAVED PROMPT (execute verbatim)
 
 ```text
-ultrathink. claude-glm-wrapper: Phase 20 is closed and pushed (npm distribution dropped). The alias-wildcard fix (SPEC_ALIAS_GLM_WILDCARD_OVERMATCH) was implemented, committed and pushed on 2026-10-31 — confirm nothing is pending, then offer the optional decisions that remain.
-applied lessons: wiki/concept/a-tool-absent-from-path-is-not-an-absent-tool.md, wiki/concept/a-key-rotation-is-finished-only-after-a-fingerprint-sweep-of-every-store.md, PROJECT_HANDOFF.md §4-§7
-source_session_id: eb9d3761-ec17-4bca-98a9-92b80313ce41
+ultrathink. claude-glm-wrapper: Phase 21 (GLM-5.4 wrapper, ccg → 5.4) is committed and pushed (`b618d32`) but installed on no machine. Check whether THIS machine has it; if not, offer to install it.
+applied lessons: wiki/concept/a-cleanup-that-deletes-lines-needs-an-enumerated-allowlist-proven-against-history.md, wiki/concept/a-green-ci-check-can-mean-nothing-ran.md, PROJECT_HANDOFF.md §4-§7
+source_session_id: 304135a3-76bd-4ea3-88d5-1976abe031e1
 
 Preconditions:
-1) `git status --short` → empty (nothing uncommitted)
-2) `git merge-base --is-ancestor 1fdd906 HEAD; echo $?` → `0`; `git rev-list --count --left-right origin/main...HEAD` → `0 0` once pushed
-3) `grep -vE '^[[:space:]]*#' install.sh install.ps1 | grep -c 'claude-glm\[A-Za-z0-9'` → `0` (comments are excluded on purpose: they quote the old pattern), and `grep -c managedWrappers install.ps1` → at least `1`
-4) `gh repo view windysky/claude-glm-wrapper --json visibility -q .visibility` → `PUBLIC` (unless the user changed it)
+1) `git status --short` → empty
+2) `git merge-base --is-ancestor b618d32 HEAD; echo $?` → `0`; `git rev-list --count --left-right origin/main...HEAD` → `0 0`
+3) `test -x ~/.local/bin/claude-glm-5.4 && echo installed || echo missing` → tells whether this machine still needs the install
+4) `grep -c 'claude-glm-5\.4' install.sh` → at least `1`
 
-Run: If anything is modified, show `git diff --stat` and wait for the user's go-ahead before committing; if nothing is modified, report that nothing is pending.
+Run: If missing, offer to back up `~/.bashrc` and run `bash install.sh` with Reset (option 2) — or tell the user to run it in a plain terminal; then `type ccg` in a new shell → `claude-glm-5.4`. If installed, report nothing pending.
 
-Follow-up: optional only — the repo is PUBLIC although the user said they do not want others to have the installer: ask whether to make it private (the README's raw.githubusercontent.com one-line installers then stop working for unauthenticated machines); whether install.sh should also update the Windows side; whether to untrack NEXT_SESSION.md.
+Follow-up (optional): GitHub Actions is disabled for the repo (`enabled=false`) so CI never runs — ask whether to re-enable it; the repo is PUBLIC though the user does not want others to have the installer — ask whether to make it private (HANDOFF §4).
 ```

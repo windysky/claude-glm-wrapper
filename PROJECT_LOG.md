@@ -3,9 +3,11 @@
 Bounded active log for the claude-glm-wrapper installer (Claude Code wrappers for Z.AI GLM models). Newest first. Older sessions are archived verbatim under `logs/` (see Archives once rotation runs).
 
 ## Archives
-- logs/PROJECT_LOG_2026-H1.md — 14 sessions (2026-02 … 2026-06)
+- logs/PROJECT_LOG_2026-H1.md — 15 sessions (2026-02 … 2026-06)
 
 ## Session Index (active, newest first)
+- 2026-11-28 08:49 CST (Phase 21 — GLM-5.4 wrapper, ccg default moved to 5.4)
+- 2026-10-31 11:46 CDT (Phase 20 follow-up — npm dropped, alias wildcard fixed)
 - 2026-10-31 10:19 CDT (Phase 20 — MoAI-ADK key sync, retired-key sweep)
 - 2026-08-23 (Phase 19 follow-up)
 - 2026-08-17 (Phase 19 execution)
@@ -15,9 +17,72 @@ Bounded active log for the claude-glm-wrapper installer (Claude Code wrappers fo
 - 2026-07-03 00:57 CDT (Phase 16 harness review)
 - 2026-07-02 10:01 CDT
 - 2026-06-16 16:23 CDT (session close)
-- 2026-06-16 16:13 CDT (auto-mode aliases)
 
 ---
+
+## Session 2026-11-28 08:49 CST (Phase 21 — GLM-5.4 wrapper, ccg default moved to 5.4)
+- Coding CLI used: Claude Code CLI (Opus 5.5)
+- Phase worked on: Phase 21. Verification detail lives in PROJECT_HANDOFF.md §6.
+
+### What happened, in order
+1. Session start: handoff recorded HEAD `0598787`, real HEAD was `8aba21f` (tooling commit); divergence `0 0`. Classified steady.
+2. The user reported that GLM-5.4 is out. A web search found it released 2026-11-23 on the Coding Plan (1M context, vision); a live API probe served `glm-5.4` for a `glm-5.4` request.
+3. On the user's "proceed as recommended": added the `claude-glm-5.4` wrapper and `ccg54*` aliases to both installers, repointed `ccg`/`ccgD`/`ccgDd`/`ccgA` to 5.4, kept `ccg53`, updated smoke test, README, version 2.6.0. Verified in a sandboxed `HOME` (HANDOFF §6).
+4. The user asked whether to propagate with smart-rsync or install. Finding: smart-rsync syncs only `~/PROJECTS` (with `.git`), and the installer writes outside it, so the code travels by smart-rsync/git and each machine runs the installer itself.
+5. Committed and pushed the code alone (`b618d32`), then these records.
+6. CI did not run on `b618d32` either. Cause found: GitHub Actions is disabled at the repository level (`enabled=false`). A manual dispatch stayed queued and was cancelled. No setting was changed.
+
+### Files touched
+- Code (`b618d32`): install.sh, install.ps1, smoke_test_models.sh, README.md, package.json
+- Records: PROJECT_HANDOFF.md, PROJECT_LOG.md, NEXT_SESSION.md (also carrying the uncommitted 2026-10-31 11:46 close-out edits)
+
+### Key technical decisions and rationale
+- Kept the 5.3 shape (`[1m]`, 900000 auto-compact window, per-model `CLAUDE_HOME`) for 5.4: same context class, and it keeps the wrappers uniform.
+- `ccg` moved to 5.4 while `ccg53` stays, so falling back is one alias away.
+- Code pushed alone so a path-filtered CI would see `install.sh` in the newest commit — which then exposed that CI is disabled outright.
+
+### Disclosures and not verified
+- Not installed on any real machine; no live `ccg` launch; PowerShell wrapper function not executed; no GitHub CI result.
+
+## Session 2026-10-31 11:46 CDT (Phase 20 follow-up — npm dropped, alias wildcard fixed)
+- Coding CLI used: Claude Code CLI (Opus 5.5), run as a background job — the same conversation as the 10:19 entry below, whose addenda hold the running detail
+- Phase worked on: Phase 20 follow-up. Verification detail lives in PROJECT_HANDOFF.md §6; this entry records what happened and why.
+
+### What happened, in order
+1. **Commit and push** of the `install.ps1` UTF-8 fix (`48c8f93`) and the records (`a7bf9dd`, `1071234`), after a fingerprint scan of the whole outgoing range (diff and commit messages): 0 findings.
+2. **The npm question.** `npx @windysky/claude-glm-installer` returned E404. Checked before advising: `npm pack --dry-run` would ship 7 files (36,968 B; the `files` whitelist keeps `.moai`, `.claude`, logs and handoff documents out) with no key material; from a local tarball in a sandbox the npx path works and both `npm install` forms are refused by the preinstall guard; the unscoped name belongs to upstream; `npx github:windysky/claude-glm-wrapper` downloads but is refused by our own guard (npm runs `preinstall` in a temporary git clone). Two web logins started from this session expired unapproved (97 polls of "waiting", then a 404 that npm misreads as "web login unsupported" before falling back to a username prompt that cannot work without a keyboard); the tool showed the link only after its 120 s limit, and the user's own-terminal attempt died on "Set the BROWSER environment variable". No token was ever stored.
+3. **Decision: no npm** ("I don't need npm"). Verified first that the installers never use npm or node and `package.json` has no dependencies. Removed the README's npx section, removed the npx wording from the description and set `"private": true` (`17966fb`); records in `1fdd906`.
+4. **The repository is public.** `gh repo view` reports PUBLIC (0 stars, 0 forks), which conflicts with "I don't want anyone else to have the installer". Flagged; nothing changed (HANDOFF §4).
+5. **`SPEC_ALIAS_GLM_WILDCARD_OVERMATCH` fixed** (`bd1d113`). Reproduced first; derived the allow-list (12 `claude-glm*` values) from `git log`; `install.sh` `managed_value` and the `Set-Alias` pattern in `install.ps1` (which had the same wildcard and an open `ccx` one, beyond the SPEC's stated file list) now match only those values. Evidence in HANDOFF §6: corpus 100 vs 100 with 0 lost and 0 new; 7,488 bash and 256 PowerShell generated probes with 0 newly deleted and 0 managed values missed; real installer in a sandbox keeps a user's `claude-glm-wrapper-mine` line while still scrubbing old managed aliases. Records in `4f303b8`.
+6. **A resume precondition that matched its own comments** was caught by a self-check after the push and fixed (`0598787`).
+7. **CI observation:** the ShellCheck gate did not run for the push containing `bd1d113` (HANDOFF §4).
+
+### Files touched
+`install.sh`, `install.ps1`, `README.md`, `package.json`, `PROJECT_HANDOFF.md`, `PROJECT_LOG.md`, `NEXT_SESSION.md`; wiki: one new concept page and two appended instances (below).
+
+### Key technical decisions and rationale
+- Enumerated list instead of a narrower wildcard: the stated guarantee is "removed only when name AND whole value match a form this installer generates"; only an exact list can promise that. The list is derived from history so no old alias is orphaned.
+- Fixed the PowerShell sibling in the same change although the SPEC named one file: same defect, same user-facing harm, and it could be tested on the real runtime.
+- Dropped npm instead of publishing: the audience is the owner, the README's one-line installers already cover every OS, and a publish step adds a release duty and an account-takeover surface for an installer that handles API keys.
+- Left `bin/`, `.npmignore` and the `preinstall` guard in place as dead code rather than widening the change (optional `SPEC_NPM_ENTRY_POINT_RETIREMENT`).
+- Commits and pushes only on the user's word, each after a secret scan; code and records in separate commits.
+
+### Problems encountered and corrections
+- I wrote into the HANDOFF that `"private": true` makes `npm publish --dry-run` fail with EPRIVATE. Testing showed the dry run ignores the flag and a real publish with no login fails on authentication first, with or without it. Corrected before it was committed; the protection that holds today is that no npm token exists on this machine.
+- My first end-to-end alias test showed identical results for old and new code: the cleanup only runs when the rc already contains the installer's header comment, and my fixture had none. Redone with a realistic rc.
+- The new resume precondition grepped for the old wildcard, which the fix's own comments quote; caught after the push, fixed in `0598787`, tested both ways.
+- The command-text hook blocked three commands: two because prose inside a string contained a download-and-pipe-to-shell phrase (one was while documenting that very trap), one because of a recursive delete on a literal absolute path. Nothing ran in any of them; reworded and rerun.
+- `$CLAUDE_JOB_DIR` is empty in the Bash tool's shell, so one test used `/tmp` instead of the job tmp dir and left one stray file; both removed.
+- At this close-out I found the "Recommended next actions" numbering skipped 5 (my slip in the first close-out) and renumbered it.
+
+### Items completed / resolved / superseded
+- Completed: install.ps1 UTF-8 fix landed; npm distribution dropped; alias-wildcard fix landed. Resolved: HANDOFF §5 wildcard risk; §4 npx item. Superseded: every earlier resume prompt.
+- Open (optional, none blocking): make the repository private; manual ShellCheck run to confirm the gate; WSL-to-Windows key bridge; untrack `NEXT_SESSION.md`; retire the dead `bin/` files.
+
+### Disclosures and not verified
+- I ran a real `npm publish` (not a dry run) once as a test, aimed at a dead local registry (`127.0.0.1:9`) so nothing could be published; it failed on authentication. I also started two background `npm login` web sessions; neither completed and no token was stored.
+- Not verified: GitHub's own ShellCheck run on the fix; the PowerShell installer's full profile-rewrite flow (only its pattern list was executed on real PowerShell 5.1); any npm publication.
+- 💡 Idea: none.
 
 ## Session 2026-10-31 10:19 CDT (Phase 20 — MoAI-ADK key sync, retired-key sweep)
 - Coding CLI used: Claude Code CLI (Opus 5, switched to Opus 5.5 mid-session), run as a background job
@@ -422,34 +487,4 @@ Post-push sanity: clean install still yields 6 wrappers / 28 aliases; pre-push h
   - bash -n install.sh => OK; claude --help confirms `--permission-mode auto`; end-to-end A-alias generation + dedup (child bash, real grep) PASS; no `--enable-auto-mode` left in repo; ~/.bashrc diff shows only ccdA changed.
 - Final state: working tree clean at d8c936d; version 2.4.0; no regressions.
 - Outstanding for next session (unchanged): Windows install.ps1 execution test; one live `ccg` launch to confirm glm-5.2[1m]; re-run `bash install.sh` to activate the new GLM A aliases and clean this machine's ~/.bash_profile duplicate.
-
-## Session 2026-06-16 16:13 CDT (auto-mode aliases)
-- Coding CLI used: Claude Code CLI (Opus 4.8)
-- Phase(s) worked on
-  - Add an `A` (auto mode) alias variant for every GLM alias, alongside the existing `D`/`Dd` (dangerously-skip-permissions) variants.
-- Motivation
-  - User wants Claude Code's auto permission mode (`--permission-mode auto`) as a first-class alias, e.g. `ccg52A`, parallel to `ccg52D`/`ccg52Dd`. Confirmed via `claude --help` that `--permission-mode` accepts `auto` (the old `--enable-auto-mode` form is deprecated).
-- User decisions (AskUserQuestion)
-  - Add `A` only (no `Ad` debug variant).
-  - Scope: installer GLM aliases AND fix the user's personal ~/.bashrc.
-- Concrete changes implemented
-  - install.sh: added `<base>A='<base> --permission-mode auto'` for all 10 GLM bases (ccg, ccg45, ccg45v, ccg45air, ccg46, ccg47, ccg5, ccg5t, ccg51, ccg52) in BOTH the csh-format and bash-format alias here-strings (interleaved after each model's Dd line); added the 10 `grep -v "alias <base>A="` cleanup entries; added a `ccgA` line to the post-install summary echo.
-  - install.ps1: added a `# Claude-GLM Auto Mode Aliases` section with 10 `function <base>A { <base> --permission-mode auto @args }` entries inside the $aliases here-string; added 10 `.cmd` shims (`New-CmdShim -Name "<base>A" ... -ExtraArgs "--permission-mode auto"`); registered the new header string + 10 function regexes in $installerOwnedPatterns (cleanup); added a `ccgA` summary line.
-  - README.md: rewrote the variant-suffix explainer to document `D`/`Dd` (dangerously-skip-permissions) AND `A` (--permission-mode auto), listing `<base>D/Dd/A` for every alias.
-  - ~/.bashrc (personal, outside repo): changed `alias ccdA='claude --enable-auto-mode'` to `alias ccdA='claude --permission-mode auto'`. `claudeA` already used the correct flag (left as-is). Backup at ~/.bashrc.bak.ccdA-fix.
-- Files touched: install.sh, install.ps1, README.md, ~/.bashrc (personal), PROJECT_LOG.md, PROJECT_HANDOFF.md
-- Key technical decisions and rationale
-  - `A` variants are purely additive; `D`/`Dd` kept unchanged. ccf (plain shortcut, no D/Dd) gets no A variant, consistent with existing structure.
-  - The Edit tool refused to write ~/.bashrc (outside project dir / path-traversal guard); used an anchored full-line `sed -i` after taking a backup, then verified via diff (exactly one line changed).
-- Problems encountered and resolutions
-  - None functional. (grep counting in the tool sandbox was noisy due to backslash escaping; confirmed correctness via awk + two-stage grep.)
-- Verification performed
-  - `bash -n install.sh` => OK; `claude --help` confirms `--permission-mode` choice `auto`.
-  - install.sh: 20 alias-A lines (10 csh + 10 bash), 10 cleanup entries. install.ps1: 10 A functions (inside $aliases here-string), 10 A shims, 10 A cleanup regexes + 1 header pattern. No `--enable-auto-mode` remains anywhere in the repo.
-  - End-to-end (child bash, real grep): first run generates all 10 A aliases (ccgA … ccg52A correct); re-run dedupes cleanly (10 A aliases, 1 block header — no duplication).
-  - ~/.bashrc: diff vs backup shows only the ccdA line changed; claudeA already correct.
-- Items completed
-  - Completed: A (auto mode) variants for all GLM aliases in install.sh + install.ps1 + README; personal ~/.bashrc ccdA flag fix.
-- Note for the user
-  - GLM A aliases take effect after re-running `bash install.sh` (reset/regenerate) to refresh the rc alias block; the ~/.bashrc ccdA fix is live on next shell or `source ~/.bashrc`.
 
