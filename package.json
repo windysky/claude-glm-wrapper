@@ -1,6 +1,6 @@
 {
   "name": "@windysky/claude-glm-installer",
-  "version": "2.5.0",
+  "version": "2.6.0",
   "private": true,
   "description": "Cross-platform installer for Claude Code with Z.AI GLM models.",
   "keywords": [

@@ -44,6 +44,7 @@ TIMEOUT_SECONDS=60
 DEFAULT_MODELS=(
     # Models this project ships a wrapper for. Each base ID is verified to
     # serve itself rather than being rerouted to a successor.
+    "glm-5.4"
     "glm-5.3"
     "glm-5-turbo"
     "glm-4.7"
@@ -94,6 +95,7 @@ detect_key() {
 
     # 3. Existing wrapper scripts
     local wrapper_files=(
+        "$USER_BIN_DIR/claude-glm-5.4"
         "$USER_BIN_DIR/claude-glm-5.3"
         "$USER_BIN_DIR/claude-glm-5.2"
         "$USER_BIN_DIR/claude-glm-5.1"
@@ -117,6 +119,7 @@ detect_key() {
 
     # 4. settings.json in config dirs
     local settings_files=(
+        "$HOME/.claude-glm-54/settings.json"
         "$HOME/.claude-glm-53/settings.json"
         "$HOME/.claude-glm-52/settings.json"
         "$HOME/.claude-glm-5/settings.json"

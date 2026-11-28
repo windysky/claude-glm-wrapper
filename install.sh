@@ -72,6 +72,7 @@ GLM_5T_CONFIG_DIR="$HOME/.claude-glm-5-turbo"
 GLM_51_CONFIG_DIR="$HOME/.claude-glm-51"
 GLM_52_CONFIG_DIR="$HOME/.claude-glm-52"
 GLM_53_CONFIG_DIR="$HOME/.claude-glm-53"
+GLM_54_CONFIG_DIR="$HOME/.claude-glm-54"
 GLM_FAST_CONFIG_DIR="$HOME/.claude-glm-fast"
 ZAI_API_KEY="YOUR_ZAI_API_KEY_HERE"
 
@@ -372,6 +373,7 @@ validate_zai_api_key() {
 detect_existing_zai_api_key() {
     local candidate=""
     local wrapper_files=(
+        "$USER_BIN_DIR/claude-glm-5.4"
         "$USER_BIN_DIR/claude-glm-5.3"
         "$USER_BIN_DIR/claude-glm-5.2"
         "$USER_BIN_DIR/claude-glm-5.1"
@@ -396,6 +398,7 @@ detect_existing_zai_api_key() {
     done
 
     local settings_files=(
+        "$GLM_54_CONFIG_DIR/settings.json"
         "$GLM_53_CONFIG_DIR/settings.json"
         "$GLM_52_CONFIG_DIR/settings.json"
         "$GLM_51_CONFIG_DIR/settings.json"
@@ -887,6 +890,68 @@ EOF
     echo "✅ Installed claude-glm-5.3 at $wrapper_path"
 }
 
+# Create GLM-5.4 wrapper (1M context)
+create_claude_glm_54_wrapper() {
+    local wrapper_path="$USER_BIN_DIR/claude-glm-5.4"
+
+    cat > "$wrapper_path" << EOF
+#!/bin/bash
+# Claude-GLM-5.4 - Claude Code with Z.AI GLM-5.4 (1M context)
+
+# Set Z.AI environment variables
+export ANTHROPIC_BASE_URL="https://api.z.ai/api/anthropic"
+export ANTHROPIC_AUTH_TOKEN="$ZAI_API_KEY"
+export ANTHROPIC_DEFAULT_OPUS_MODEL="glm-5.4[1m]"
+export ANTHROPIC_DEFAULT_SONNET_MODEL="glm-5.4[1m]"
+export ANTHROPIC_DEFAULT_HAIKU_MODEL="glm-4.7"
+export CLAUDE_CODE_AUTO_COMPACT_WINDOW="900000"
+
+# Use custom config directory to avoid conflicts
+export CLAUDE_HOME="\$HOME/.claude-glm-54"
+
+# Create config directory if it doesn't exist
+mkdir -p "\$CLAUDE_HOME"
+
+# Create/update settings file with GLM configuration
+# umask 077 keeps this key-bearing file out of the world-readable window
+# between creation and the chmod below. Scoped to a subshell so the claude
+# session launched further down still runs under the user's own umask.
+(umask 077; cat > "\$CLAUDE_HOME/settings.json" << SETTINGS
+{
+  "env": {
+    "ANTHROPIC_BASE_URL": "https://api.z.ai/api/anthropic",
+    "ANTHROPIC_AUTH_TOKEN": "$ZAI_API_KEY",
+    "ANTHROPIC_DEFAULT_OPUS_MODEL": "glm-5.4[1m]",
+    "ANTHROPIC_DEFAULT_SONNET_MODEL": "glm-5.4[1m]",
+    "ANTHROPIC_DEFAULT_HAIKU_MODEL": "glm-4.7",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "900000"
+  }
+}
+SETTINGS
+)
+
+chmod 600 "\$CLAUDE_HOME/settings.json"
+
+# Launch Claude Code with custom config
+echo "🚀 Starting Claude Code with GLM-5.4 (1M context)..."
+echo "📁 Config directory: \$CLAUDE_HOME"
+echo ""
+
+# Check if claude exists
+if ! command -v claude &> /dev/null; then
+    echo "❌ Error: 'claude' command not found!"
+    echo "Please ensure Claude Code is installed and in your PATH"
+    exit 1
+fi
+
+# Run actual claude command
+claude "\$@"
+EOF
+
+    chmod 700 "$wrapper_path"
+    echo "✅ Installed claude-glm-5.4 at $wrapper_path"
+}
+
 # Remove wrappers this version no longer ships.
 #
 # Z.AI retired these model IDs: a request for them is silently served by a
@@ -1149,7 +1214,7 @@ create_shell_aliases() {
             # Retired names (ccg5, ccg51, ccg52, ccg45air, ccf, ccx) stay in the
             # list on purpose: a re-run must scrub aliases whose wrapper this
             # version no longer ships, or they linger pointing at a deleted file.
-            local managed_names='ccg|ccgD|ccgDd|ccgA|ccg45|ccg45D|ccg45Dd|ccg45A|ccg45v|ccg45vD|ccg45vDd|ccg45vA|ccg45air|ccg45airD|ccg45airDd|ccg45airA|ccg46|ccg46D|ccg46Dd|ccg46A|ccg47|ccg47D|ccg47Dd|ccg47A|ccg5|ccg5D|ccg5Dd|ccg5A|ccg5t|ccg5tD|ccg5tDd|ccg5tA|ccg51|ccg51D|ccg51Dd|ccg51A|ccg52|ccg52D|ccg52Dd|ccg52A|ccg53|ccg53D|ccg53Dd|ccg53A|ccf|ccx'
+            local managed_names='ccg|ccgD|ccgDd|ccgA|ccg45|ccg45D|ccg45Dd|ccg45A|ccg45v|ccg45vD|ccg45vDd|ccg45vA|ccg45air|ccg45airD|ccg45airDd|ccg45airA|ccg46|ccg46D|ccg46Dd|ccg46A|ccg47|ccg47D|ccg47Dd|ccg47A|ccg5|ccg5D|ccg5Dd|ccg5A|ccg5t|ccg5tD|ccg5tDd|ccg5tA|ccg51|ccg51D|ccg51Dd|ccg51A|ccg52|ccg52D|ccg52Dd|ccg52A|ccg53|ccg53D|ccg53Dd|ccg53A|ccg54|ccg54D|ccg54Dd|ccg54A|ccf|ccx'
             local managed_flags='--dangerously-skip-permissions( -d)?|--permission-mode auto'
             # Every value this installer has ever written: one of the claude-glm
             # wrapper names listed below (optionally with our own flags), a
@@ -1160,7 +1225,7 @@ create_shell_aliases() {
             # `alias ccg='claude-glm-wrapper-mine'` — the same defect, on the same
             # expression, that the `ccx` note below records. The list is the 12
             # distinct claude-glm* alias values found in this file's git history
-            # (the 6 current wrappers plus the retired claude-glm, -4.5-air, -5,
+            # plus claude-glm-5.4, added with its wrapper (the 7 current wrappers plus the retired claude-glm, -4.5-air, -5,
             # -5.1, -5.2 and -fast), so every alias this installer ever wrote is
             # still scrubbed. Adding a wrapper means adding it HERE, to
             # managed_names above, and to the wrapper creation code: a name missing
@@ -1173,7 +1238,7 @@ create_shell_aliases() {
             # appears in the project's history only as a directory and npm
             # package name, never as an alias value, so it matched nothing this
             # installer ever wrote and only widened the deletion surface.
-            local managed_value="(claude-glm|claude-glm-4\.5|claude-glm-4\.5-air|claude-glm-4\.5v|claude-glm-4\.6|claude-glm-4\.7|claude-glm-5|claude-glm-5\.1|claude-glm-5\.2|claude-glm-5\.3|claude-glm-5-turbo|claude-glm-fast)( (${managed_flags}))?|(${managed_names}) (${managed_flags})|ccx"
+            local managed_value="(claude-glm|claude-glm-4\.5|claude-glm-4\.5-air|claude-glm-4\.5v|claude-glm-4\.6|claude-glm-4\.7|claude-glm-5|claude-glm-5\.1|claude-glm-5\.2|claude-glm-5\.3|claude-glm-5\.4|claude-glm-5-turbo|claude-glm-fast)( (${managed_flags}))?|(${managed_names}) (${managed_flags})|ccx"
             # bash/zsh:  alias NAME='VALUE'      csh:  alias NAME 'VALUE'
             # The trailing [[:space:]]* is load-bearing. grep strips only \n, so
             # on a CRLF rc file every managed line ends in \r and a bare `$`
@@ -1321,7 +1386,7 @@ create_shell_aliases() {
 # Claude-GLM Model Switcher Aliases
 # (claude itself and any claude-only aliases are intentionally left untouched —
 #  manage those manually in your shell rc)
-alias ccg 'claude-glm-5.3'
+alias ccg 'claude-glm-5.4'
 alias ccgD 'ccg --dangerously-skip-permissions'
 alias ccgDd 'ccg --dangerously-skip-permissions -d'
 alias ccgA 'ccg --permission-mode auto'
@@ -1349,6 +1414,10 @@ alias ccg53 'claude-glm-5.3'
 alias ccg53D 'ccg53 --dangerously-skip-permissions'
 alias ccg53Dd 'ccg53 --dangerously-skip-permissions -d'
 alias ccg53A 'ccg53 --permission-mode auto'
+alias ccg54 'claude-glm-5.4'
+alias ccg54D 'ccg54 --dangerously-skip-permissions'
+alias ccg54Dd 'ccg54 --dangerously-skip-permissions -d'
+alias ccg54A 'ccg54 --permission-mode auto'
 EOF
         else
             cat >> "$target_rc" << 'EOF'
@@ -1356,7 +1425,7 @@ EOF
 # Claude-GLM Model Switcher Aliases
 # (claude itself and any claude-only aliases are intentionally left untouched —
 #  manage those manually in your shell rc)
-alias ccg='claude-glm-5.3'
+alias ccg='claude-glm-5.4'
 alias ccgD='ccg --dangerously-skip-permissions'
 alias ccgDd='ccg --dangerously-skip-permissions -d'
 alias ccgA='ccg --permission-mode auto'
@@ -1384,6 +1453,10 @@ alias ccg53='claude-glm-5.3'
 alias ccg53D='ccg53 --dangerously-skip-permissions'
 alias ccg53Dd='ccg53 --dangerously-skip-permissions -d'
 alias ccg53A='ccg53 --permission-mode auto'
+alias ccg54='claude-glm-5.4'
+alias ccg54D='ccg54 --dangerously-skip-permissions'
+alias ccg54Dd='ccg54 --dangerously-skip-permissions -d'
+alias ccg54A='ccg54 --permission-mode auto'
 EOF
         fi
 
@@ -1497,7 +1570,7 @@ main() {
 
 
     # Check if already installed
-    if [ -f "$USER_BIN_DIR/claude-glm-5.3" ] || [ -f "$USER_BIN_DIR/claude-glm-5.2" ] || [ -f "$USER_BIN_DIR/claude-glm-5.1" ] || [ -f "$USER_BIN_DIR/claude-glm-5-turbo" ] || [ -f "$USER_BIN_DIR/claude-glm-5" ] || [ -f "$USER_BIN_DIR/claude-glm-4.7" ] || [ -f "$USER_BIN_DIR/claude-glm-4.6" ] || [ -f "$USER_BIN_DIR/claude-glm-4.5v" ] || [ -f "$USER_BIN_DIR/claude-glm-4.5-air" ] || [ -f "$USER_BIN_DIR/claude-glm-4.5" ] || [ -f "$USER_BIN_DIR/claude-glm-fast" ]; then
+    if [ -f "$USER_BIN_DIR/claude-glm-5.4" ] || [ -f "$USER_BIN_DIR/claude-glm-5.3" ] || [ -f "$USER_BIN_DIR/claude-glm-5.2" ] || [ -f "$USER_BIN_DIR/claude-glm-5.1" ] || [ -f "$USER_BIN_DIR/claude-glm-5-turbo" ] || [ -f "$USER_BIN_DIR/claude-glm-5" ] || [ -f "$USER_BIN_DIR/claude-glm-4.7" ] || [ -f "$USER_BIN_DIR/claude-glm-4.6" ] || [ -f "$USER_BIN_DIR/claude-glm-4.5v" ] || [ -f "$USER_BIN_DIR/claude-glm-4.5-air" ] || [ -f "$USER_BIN_DIR/claude-glm-4.5" ] || [ -f "$USER_BIN_DIR/claude-glm-fast" ]; then
         echo ""
         echo "✅ Existing installation detected!"
         echo "1) Update API key only"
@@ -1521,6 +1594,7 @@ main() {
                     create_claude_glm_47_wrapper
                     create_claude_glm_5t_wrapper
                     create_claude_glm_53_wrapper
+                    create_claude_glm_54_wrapper
                     remove_retired_wrappers
                     create_shell_aliases
                     sync_moai_env_glm
@@ -1555,6 +1629,7 @@ main() {
                 create_claude_glm_47_wrapper
                 create_claude_glm_5t_wrapper
                 create_claude_glm_53_wrapper
+                create_claude_glm_54_wrapper
                 remove_retired_wrappers
                 create_shell_aliases
                 sync_moai_env_glm
@@ -1590,6 +1665,7 @@ main() {
         echo "   $USER_BIN_DIR/claude-glm-4.7"
         echo "   $USER_BIN_DIR/claude-glm-5-turbo"
         echo "   $USER_BIN_DIR/claude-glm-5.3"
+        echo "   $USER_BIN_DIR/claude-glm-5.4"
     fi
 
     # Create wrappers
@@ -1599,6 +1675,7 @@ main() {
     create_claude_glm_47_wrapper
     create_claude_glm_5t_wrapper
     create_claude_glm_53_wrapper
+    create_claude_glm_54_wrapper
     remove_retired_wrappers
     create_shell_aliases
     sync_moai_env_glm
@@ -1625,10 +1702,11 @@ main() {
     echo "   claude-glm-4.6     - GLM-4.6"
     echo "   claude-glm-4.7     - GLM-4.7"
     echo "   claude-glm-5-turbo - GLM-5-Turbo"
-    echo "   claude-glm-5.3     - GLM-5.3 (default, 1M context)"
+    echo "   claude-glm-5.3     - GLM-5.3 (1M context)"
+    echo "   claude-glm-5.4     - GLM-5.4 (default, 1M context)"
     echo ""
     echo "Aliases (GLM only — your 'claude' command is left untouched):"
-    echo "   ccg      - claude-glm-5.3 (GLM-5.3, default, 1M context)"
+    echo "   ccg      - claude-glm-5.4 (GLM-5.4, default, 1M context)"
     echo "   ccgD     - ccg --dangerously-skip-permissions"
     echo "   ccgDd    - ccg --dangerously-skip-permissions -d"
     echo "   ccgA     - ccg --permission-mode auto"
@@ -1637,7 +1715,8 @@ main() {
     echo "   ccg46    - claude-glm-4.6 (GLM-4.6)"
     echo "   ccg47    - claude-glm-4.7 (GLM-4.7)"
     echo "   ccg5t    - claude-glm-5-turbo (GLM-5-Turbo)"
-    echo "   ccg53    - claude-glm-5.3 (GLM-5.3, same as ccg)"
+    echo "   ccg53    - claude-glm-5.3 (GLM-5.3, 1M context)"
+    echo "   ccg54    - claude-glm-5.4 (GLM-5.4, same as ccg)"
     echo ""
 
     if [ "$ZAI_API_KEY" = "YOUR_ZAI_API_KEY_HERE" ]; then
@@ -1648,11 +1727,12 @@ main() {
         echo "   $USER_BIN_DIR/claude-glm-4.7"
         echo "   $USER_BIN_DIR/claude-glm-5-turbo"
         echo "   $USER_BIN_DIR/claude-glm-5.3"
+        echo "   $USER_BIN_DIR/claude-glm-5.4"
     fi
 
     echo ""
     echo "📁 Installation location: $USER_BIN_DIR"
-    echo "📁 Config directories: ~/.claude-glm-45, ~/.claude-glm-45v, ~/.claude-glm-46, ~/.claude-glm-47, ~/.claude-glm-5-turbo, ~/.claude-glm-53"
+    echo "📁 Config directories: ~/.claude-glm-45, ~/.claude-glm-45v, ~/.claude-glm-46, ~/.claude-glm-47, ~/.claude-glm-5-turbo, ~/.claude-glm-53, ~/.claude-glm-54"
 }
 
 # Error handler
