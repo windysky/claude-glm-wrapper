@@ -6,6 +6,7 @@ Bounded active log for the claude-glm-wrapper installer (Claude Code wrappers fo
 - logs/PROJECT_LOG_2026-H1.md — 16 sessions (2026-02 … 2026-06)
 
 ## Session Index (active, newest first)
+- 2026-12-02 14:40 CST (Phases 22-23 — WSL offers the Windows install; 2.7.0 drops pre-GLM-5 wrappers)
 - 2026-11-28 08:49 CST (Phase 21 — GLM-5.4 wrapper, ccg default moved to 5.4)
 - 2026-10-31 11:46 CDT (Phase 20 follow-up — npm dropped, alias wildcard fixed)
 - 2026-10-31 10:19 CDT (Phase 20 — MoAI-ADK key sync, retired-key sweep)
@@ -18,6 +19,12 @@ Bounded active log for the claude-glm-wrapper installer (Claude Code wrappers fo
 - 2026-07-02 10:01 CDT
 
 ---
+
+## Session 2026-12-02 14:40 CST (Phases 22-23)
+- Coding CLI used: Claude Code CLI
+- GLM-5.4 was found installed on WSL but not Windows (`ccg.cmd` still pointed at 5.3): each side has its own installer. At the user's request `install.sh` now offers to run `install.ps1` on WSL (`a636934`; tested with a fake PowerShell, then confirmed working by the user).
+- At the user's request removed the wrappers older than GLM-5 from both installers, README and smoke test; version 2.7.0 (`a5f4d0a`). Verification and one self-inflicted edit error: HANDOFF §6.
+- Not done: no real machine has run 2.7.0.
 
 ## Session 2026-11-28 08:49 CST (Phase 21 — GLM-5.4 wrapper, ccg default moved to 5.4)
 - Coding CLI used: Claude Code CLI (Opus 5.5)

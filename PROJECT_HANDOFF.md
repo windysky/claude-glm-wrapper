@@ -2,12 +2,12 @@
 
 ## 1. Project Overview
 - Purpose: Local wrapper/installer scripts to run Claude Code against Z.AI GLM models via per-model `CLAUDE_HOME` directories.
-- Scope: Cross-platform install scripts + docs for `ccg` (GLM-5.4, default, 1M context), `ccg54` (GLM-5.4), `ccg53` (GLM-5.3, previous flagship, kept as a fallback), `ccg5t` (GLM-5-Turbo), `ccg47` (GLM-4.7), `ccg46` (GLM-4.6), `ccg45` (GLM-4.5), and `ccg45v` (GLM-4.5V vision) — **7 wrappers, each verified to serve the model its name claims**. Each wrapper uses Z.AI's opus/sonnet/haiku tier scheme (opus+sonnet = its own model, haiku = glm-4.7). Installer manages GLM aliases only — the bare `claude` command and any user-curated `ccd`/`ccdD`/`claudeD` aliases are intentionally untouched.
+- Scope: Cross-platform install scripts + docs for `ccg`/`ccg54` (GLM-5.4, default, 1M context), `ccg53` (GLM-5.3, fallback) and `ccg5t` (GLM-5-Turbo) — **3 wrappers** (2.7.0 dropped the pre-GLM-5 ones: 4.5, 4.5v, 4.6, 4.7). Each uses Z.AI's opus/sonnet/haiku tier scheme (opus+sonnet = its own model, haiku = `glm-4.7`). Installer manages GLM aliases only.
 - **Retired in Phase 17** (Z.AI silently reroutes these IDs while still returning HTTP 200): `ccg52`/`ccg51`/`ccg5` (served by glm-5.3), `ccg45air`/`ccf` (served by glm-4.7). The installer now deletes their wrapper scripts and strips their aliases on re-run.
-- Last updated: 2026-11-28 10:10 CST
+- Last updated: 2026-12-02 14:40 CST
 - Last coding CLI used (informational): Claude Code CLI (Opus 5.5)
-- Current version: 2.6.0 (package.json)
-- Latest commit on `main`: the Phase 21 records commit; latest code commit `b618d32` (GLM-5.4 wrapper, pushed alone). Divergence `0 0` expected. GitHub Actions is **disabled for this repository** (`actions/permissions` → `enabled=false`), so no CI has run since `819f3a9` (§4). Lineage (newest first): `b618d32` (GLM-5.4 wrapper, `ccg` → 5.4) ← `8aba21f` (retire moai-lsp and sequential-thinking MCP servers) ← docs ← `bd1d113` (alias cleanup matches an enumerated list, not a wildcard) ← `17966fb` (npx claim dropped, package private) ← `48c8f93` (install.ps1 UTF-8 read fix) ← `819f3a9` (MoAI-ADK `GLM_API_KEY` sync) ← `55802a0`/`058f9d5`/`424369c`/`a546d33`/`fce0361` (2026-09-30 MoAI tooling housekeeping; no installer, package or README change) ← `56ce6f4` (npm republish under `@windysky`; its npx claim was later dropped by `17966fb`) ← `62dc201` (Phase 19 follow-up docs) ← `5e7964d` (ccx gate + fingerprint tighten, mis-scoped). Docs-only commits sit between these.
+- Current version: 2.7.0 (package.json)
+- Latest commit on `main`: the 2.7.0 records commit, above `a5f4d0a` (2.7.0 removal), above `a636934` (WSL offers to run the Windows installer). GitHub Actions is disabled for this repository, so no CI result exists for any of these (§4).
 
 ## 2. Current State
 - GLM-5 wrapper (`ccg5`): Completed
@@ -137,9 +137,18 @@
   - The new names were added to every alias-cleanup allow-list (`managed_names`/`managed_value` in install.sh; `$managedNames`/`$managedWrappers` in install.ps1), per §5.
   - Last updated: 2026-11-28 08:49 CST
 
+- Phase 22: `install.sh` on WSL offers to run `install.ps1` (default No; only with a terminal) — `a636934`. The user ran it and reported it works.
+  - Status: Completed. Last updated: 2026-12-02 14:40 CST
+- Phase 23: 2.7.0 removes the `4.5`/`4.5v`/`4.6`/`4.7` wrappers; re-running either installer deletes their scripts, aliases and `.cmd` shims. Config directories are kept. Cleanup allow-lists and key-detection paths still name them on purpose.
+  - Status: Code committed (`a5f4d0a`); not yet run on any real machine (§4). Last updated: 2026-12-02 14:40 CST
+
 ## 4. Outstanding Work
 
-- Install GLM-5.4 on each machine (Phase 21).
+- Run the 2.7.0 installer on each machine (Phase 23).
+  - Status: Open. On home, WSL and Windows have GLM-5.4 but still hold the four old wrappers (checked 2026-12-02 14:40 CST). Run `bash install.sh` in a plain WSL terminal, choose 2, answer `y` for Windows, choose 2. office and notebook have not been checked.
+  - Not verified: `Remove-RetiredWrappers` with the new names under PowerShell (parse only); survival of `~/.claude-glm-4x` directories on a real upgrade.
+
+- Install GLM-5.4 on each machine (Phase 21). (home: done on WSL and Windows as of 2026-12-02 14:40 CST; the details below predate that.)
   - Status: Open. Nothing is installed anywhere yet: on home WSL2 `~/.local/bin/claude-glm-5.4` and `~/.claude-glm-54` are absent and `~/.bashrc` still has `alias ccg='claude-glm-5.3'` (checked 2026-11-28 08:49 CST).
   - smart-rsync carries only `~/PROJECTS` (with `.git`), so it delivers the installer code but none of its output (`~/.local/bin`, `~/.claude-glm-*`, `~/.bashrc`). Each machine (home, office, notebook) needs its own run: back up `~/.bashrc`, then `bash install.sh` and choose Reset, in a plain terminal. Check with `type ccg` in a new shell → `claude-glm-5.4`. The installer output lies outside `~/PROJECTS`, so it cannot conflict with smart-rsync.
   - Also open: a live `ccg` launch with `glm-5.4[1m]` (the bracket form cannot be probed through the raw API), and running `New-ClaudeGlm54Wrapper` under PowerShell.
@@ -275,6 +284,7 @@
   - Date opened: 2026-10-29
 
 ## 6. Verification Status
+- Verified (2026-12-02 14:40 CST, 2.7.0 removal): `bash -n` clean; ShellCheck 0.9.0 `install.sh` counts equal the baseline, `smoke_test_models.sh` clean; Windows PowerShell 5.1 AST parse of `install.ps1` 0 errors. Sandboxed-`HOME` upgrade (previous installer, then the new one with Reset): the 4 old wrappers removed, `5-turbo`/`5.3`/`5.4` remain, a user's own `ccg47` alias kept. The first edit script truncated `install.sh` functions at a JSON `}` inside a heredoc; caught by `bash -n`, restored from HEAD and redone.
 - Verified (Session 2026-11-28 08:49 CST, Phase 21 GLM-5.4 wrapper, before commit `b618d32`):
   - Live probe `smoke_test_models.sh --models "glm-5.4,glm-5.3"`: both PASS (HTTP 200, served model = requested model).
   - `bash -n` clean for `install.sh` and `smoke_test_models.sh`; ShellCheck 0.9.0 counts for `install.sh` identical to `.github/shellcheck-baseline/install.sh.counts`, `smoke_test_models.sh` clean. Windows PowerShell 5.1 AST parse of `install.ps1`: 0 errors, 5708 tokens, `New-ClaudeGlm54Wrapper` present.
@@ -376,10 +386,11 @@
 >
 > The three SPECs this block used to assign are **done** (Phase 19). Do not re-execute them, or `SPEC_SECURITY_APIKEY_INJECTION.md` (marked IMPLEMENTED in its own header). `.moai/specs/` is gitignored and local-only.
 >
-> **Primary next step:** install GLM-5.4 on each machine (§4, Phase 21) — the code is pushed but no machine runs it yet. Optional: whether to make the GitHub repository private (§4), confirming the ShellCheck gate with a manual run (§4), and whether `install.sh` should learn about the Windows side.
+> **Primary next step:** run the 2.7.0 installer on each machine (§4, Phase 23). Optional: whether to make the repository private, whether to re-enable GitHub Actions (§4).
 
 - Starting point:
-  0. **State at 2026-11-28 10:10 CST.** Phase 21 code `b618d32` and records `2cc74ce` are pushed; the end-of-session edits to the three records are uncommitted (commit only on the user's word). Nothing is installed yet (§4). Wiki: `concept/syncing-a-source-tree-delivers-the-installer-not-what-the-installer-installs.md` and the CI-disabled section added to `concept/a-green-ci-check-can-mean-nothing-ran.md`.
+  0. **State at 2026-12-02 14:40 CST.** 2.7.0 committed and pushed; no machine has run it yet.
+  0b. **State at 2026-11-28 10:10 CST.** Phase 21 code `b618d32` and records `2cc74ce` are pushed; the end-of-session edits to the three records are uncommitted (commit only on the user's word). Nothing is installed yet (§4). Wiki: `concept/syncing-a-source-tree-delivers-the-installer-not-what-the-installer-installs.md` and the CI-disabled section added to `concept/a-green-ci-check-can-mean-nothing-ran.md`.
   0a. **Earlier state (2026-10-31 11:46 CDT).** Everything is committed and pushed: `origin/main` = `0598787`, divergence `0 0`, working tree clean — except possibly the close-out records (`PROJECT_HANDOFF.md`, `PROJECT_LOG.md`, `NEXT_SESSION.md`) if they have not been committed yet. Code commits this session: `819f3a9` (MoAI-ADK key sync), `48c8f93` (install.ps1 UTF-8 read fix), `17966fb` (npx claim dropped), `bd1d113` (alias-wildcard fix); the rest are docs. Nothing is in flight.
   1. Commit lineage (newest first):
      - `b618d32` feat(installer): add the GLM-5.4 wrapper and make ccg default to it — **Phase 21**

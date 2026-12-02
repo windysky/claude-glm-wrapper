@@ -1,6 +1,6 @@
-# Next session — install GLM-5.4 on this machine
+# Next session — run the 2.7.0 installer
 
-Saved 2026-11-28 10:10 CST. No-paste resume: when the user says **"resume"**, **"start"** or **"continue where we left off"**, do this and nothing else first:
+Saved 2026-12-02 14:40 CST. No-paste resume: when the user says **"resume"**, **"start"** or **"continue where we left off"**, do this and nothing else first:
 
 1. Read this file and give a **one-line summary** of the saved state.
 2. **Confirm with the user before executing anything** — never auto-run.
@@ -14,17 +14,16 @@ Superseded: every earlier prompt (the 2026-08-17 three-SPEC prompt, and all 2026
 ## THE SAVED PROMPT (execute verbatim)
 
 ```text
-ultrathink. claude-glm-wrapper: Phase 21 (GLM-5.4 wrapper, ccg → 5.4) is committed and pushed (`b618d32`) but installed on no machine. Check whether THIS machine has it; if not, offer to install it.
-applied lessons: wiki/concept/a-cleanup-that-deletes-lines-needs-an-enumerated-allowlist-proven-against-history.md, wiki/concept/a-green-ci-check-can-mean-nothing-ran.md, PROJECT_HANDOFF.md §4-§7
-source_session_id: 304135a3-76bd-4ea3-88d5-1976abe031e1
+ultrathink. claude-glm-wrapper: 2.7.0 (pre-GLM-5 wrappers removed) is committed and pushed. Check whether this machine has run it.
+applied lessons: wiki/concept/syncing-a-source-tree-delivers-the-installer-not-what-the-installer-installs.md, PROJECT_HANDOFF.md §4-§7
 
 Preconditions:
-1) `git status --short` → empty, or only PROJECT_HANDOFF.md, PROJECT_LOG.md, NEXT_SESSION.md (end-of-session record edits not yet committed)
-2) `git merge-base --is-ancestor b618d32 HEAD; echo $?` → `0`; `git rev-list --count --left-right origin/main...HEAD` → `0 0`
-3) `test -x ~/.local/bin/claude-glm-5.4 && echo installed || echo missing` → tells whether this machine still needs the install
-4) `grep -c 'claude-glm-5\.4' install.sh` → at least `1`
+1) `git status --short` → empty
+2) `git rev-list --count --left-right origin/main...HEAD` → `0 0`
+3) `ls ~/.local/bin/claude-glm-4* 2>/dev/null` → empty means WSL is done
+4) on WSL, `ls /mnt/c/Users/juhur/.local/bin/claude-glm-4* 2>/dev/null` → empty means Windows is done
 
-Run: If missing, offer to back up `~/.bashrc` and run `bash install.sh` with Reset (option 2) — or tell the user to run it in a plain terminal; then `type ccg` in a new shell → `claude-glm-5.4`. If installed, report nothing pending.
+Run: If old wrappers remain, tell the user to run `bash install.sh` in a plain WSL terminal (2, then y, then 2); otherwise report nothing pending.
 
-Follow-up (optional): GitHub Actions is disabled for the repo (`enabled=false`) so CI never runs — ask whether to re-enable it; the repo is PUBLIC though the user does not want others to have the installer — ask whether to make it private (HANDOFF §4).
+Follow-up (optional): GitHub Actions is disabled; the repo is public (HANDOFF §4).
 ```
