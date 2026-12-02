@@ -3,7 +3,7 @@
 Bounded active log for the claude-glm-wrapper installer (Claude Code wrappers for Z.AI GLM models). Newest first. Older sessions are archived verbatim under `logs/` (see Archives once rotation runs).
 
 ## Archives
-- logs/PROJECT_LOG_2026-H1.md — 15 sessions (2026-02 … 2026-06)
+- logs/PROJECT_LOG_2026-H1.md — 16 sessions (2026-02 … 2026-06)
 
 ## Session Index (active, newest first)
 - 2026-11-28 08:49 CST (Phase 21 — GLM-5.4 wrapper, ccg default moved to 5.4)
@@ -16,7 +16,6 @@ Bounded active log for the claude-glm-wrapper installer (Claude Code wrappers fo
 - 2026-08-16 08:50 CDT (Phase 17 GLM-5.3 + consolidation)
 - 2026-07-03 00:57 CDT (Phase 16 harness review)
 - 2026-07-02 10:01 CDT
-- 2026-06-16 16:23 CDT (session close)
 
 ---
 
@@ -40,6 +39,10 @@ Bounded active log for the claude-glm-wrapper installer (Claude Code wrappers fo
 - Kept the 5.3 shape (`[1m]`, 900000 auto-compact window, per-model `CLAUDE_HOME`) for 5.4: same context class, and it keeps the wrappers uniform.
 - `ccg` moved to 5.4 while `ccg53` stays, so falling back is one alias away.
 - Code pushed alone so a path-filtered CI would see `install.sh` in the newest commit — which then exposed that CI is disabled outright.
+
+### Wiki / follow-ups
+- Wiki: new `concept/syncing-a-source-tree-delivers-the-installer-not-what-the-installer-installs.md`; CI-disabled cause added to `concept/a-green-ci-check-can-mean-nothing-ran.md`.
+- No new idea to capture.
 
 ### Disclosures and not verified
 - Not installed on any real machine; no live `ccg` launch; PowerShell wrapper function not executed; no GitHub CI result.
@@ -466,25 +469,4 @@ Post-push sanity: clean install still yields 6 wrappers / 28 aliases; pre-push h
   - Windows install.ps1 execution still unverified on a real Windows host (standing gap).
   - One live `ccg` launch recommended to confirm the 900000 window resolves as expected inside a real Claude Code session.
   - Optional: remove the stale ~/.local/bin/claude-glm-5.2.bak-1000000 stopgap backup.
-
-## Session 2026-06-16 16:23 CDT (session close)
-- Coding CLI used: Claude Code CLI (Opus 4.8)
-- Phase(s) worked on
-  - Two pieces of work this session, each already fully detailed in the entries above: (1) removed the redundant `./install` bootstrap; (2) added auto-mode `A` alias variants for all GLM aliases + fixed personal `~/.bashrc` `ccdA`. This entry is the dated session-close summary.
-- Concrete changes implemented (net for the session)
-  - Removed `./install` (commits 92164c0 + 7b2d009 doc note).
-  - Added `<base>A` = `<base> --permission-mode auto` aliases for all 10 GLM bases across install.sh (csh + bash blocks, cleanup, summary) and install.ps1 (functions, .cmd shims, cleanup patterns, summary); README variant-suffix explainer updated; ~/.bashrc `ccdA` corrected from `--enable-auto-mode` to `--permission-mode auto` (commit d8c936d).
-- Files/modules/functions touched (session total)
-  - install.sh, install.ps1, README.md, ~/.bashrc (personal, backup at ~/.bashrc.bak.ccdA-fix), PROJECT_HANDOFF.md, PROJECT_LOG.md; deleted: install
-- Key technical decisions and rationale
-  - ./install removal: its OS-dispatch job is already done correctly by bin/cli.js (npx entry); it was unreferenced and unpublished.
-  - A variants: additive only; D/Dd unchanged; `A` (not `A`+`Ad`) per user choice; ccf gets no A variant (it has no D/Dd either).
-- Problems encountered and resolutions
-  - Edit tool refused to modify ~/.bashrc (outside project dir / path-traversal guard); used anchored `sed -i` after a backup, verified via diff. Recorded in handoff Restart Instructions for the next agent.
-- Items explicitly completed this session
-  - Completed: ./install removal (92164c0, 7b2d009); auto-mode A variants + ccdA fix (d8c936d). All pushed to origin/main.
-- Verification performed
-  - bash -n install.sh => OK; claude --help confirms `--permission-mode auto`; end-to-end A-alias generation + dedup (child bash, real grep) PASS; no `--enable-auto-mode` left in repo; ~/.bashrc diff shows only ccdA changed.
-- Final state: working tree clean at d8c936d; version 2.4.0; no regressions.
-- Outstanding for next session (unchanged): Windows install.ps1 execution test; one live `ccg` launch to confirm glm-5.2[1m]; re-run `bash install.sh` to activate the new GLM A aliases and clean this machine's ~/.bash_profile duplicate.
 

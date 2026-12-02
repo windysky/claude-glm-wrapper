@@ -1,6 +1,6 @@
 # Next session — install GLM-5.4 on this machine
 
-Saved 2026-11-28 08:49 CST. No-paste resume: when the user says **"resume"**, **"start"** or **"continue where we left off"**, do this and nothing else first:
+Saved 2026-11-28 10:10 CST. No-paste resume: when the user says **"resume"**, **"start"** or **"continue where we left off"**, do this and nothing else first:
 
 1. Read this file and give a **one-line summary** of the saved state.
 2. **Confirm with the user before executing anything** — never auto-run.
@@ -19,7 +19,7 @@ applied lessons: wiki/concept/a-cleanup-that-deletes-lines-needs-an-enumerated-a
 source_session_id: 304135a3-76bd-4ea3-88d5-1976abe031e1
 
 Preconditions:
-1) `git status --short` → empty
+1) `git status --short` → empty, or only PROJECT_HANDOFF.md, PROJECT_LOG.md, NEXT_SESSION.md (end-of-session record edits not yet committed)
 2) `git merge-base --is-ancestor b618d32 HEAD; echo $?` → `0`; `git rev-list --count --left-right origin/main...HEAD` → `0 0`
 3) `test -x ~/.local/bin/claude-glm-5.4 && echo installed || echo missing` → tells whether this machine still needs the install
 4) `grep -c 'claude-glm-5\.4' install.sh` → at least `1`
