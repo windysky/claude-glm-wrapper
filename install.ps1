@@ -289,22 +289,10 @@ Set-Alias ccg claude-glm-5.4
 Set-Alias ccg5t claude-glm-5-turbo
 Set-Alias ccg53 claude-glm-5.3
 Set-Alias ccg54 claude-glm-5.4
-Set-Alias ccg47 claude-glm-4.7
-Set-Alias ccg46 claude-glm-4.6
-Set-Alias ccg45 claude-glm-4.5
-Set-Alias ccg45v claude-glm-4.5v
 
 # Claude-GLM Danger Skip Aliases
 function ccgD { ccg --dangerously-skip-permissions @args }
 function ccgDd { ccg --dangerously-skip-permissions -d @args }
-function ccg45D { ccg45 --dangerously-skip-permissions @args }
-function ccg45Dd { ccg45 --dangerously-skip-permissions -d @args }
-function ccg45vD { ccg45v --dangerously-skip-permissions @args }
-function ccg45vDd { ccg45v --dangerously-skip-permissions -d @args }
-function ccg46D { ccg46 --dangerously-skip-permissions @args }
-function ccg46Dd { ccg46 --dangerously-skip-permissions -d @args }
-function ccg47D { ccg47 --dangerously-skip-permissions @args }
-function ccg47Dd { ccg47 --dangerously-skip-permissions -d @args }
 function ccg5tD { ccg5t --dangerously-skip-permissions @args }
 function ccg5tDd { ccg5t --dangerously-skip-permissions -d @args }
 function ccg53D { ccg53 --dangerously-skip-permissions @args }
@@ -314,10 +302,6 @@ function ccg54Dd { ccg54 --dangerously-skip-permissions -d @args }
 
 # Claude-GLM Auto Mode Aliases
 function ccgA { ccg --permission-mode auto @args }
-function ccg45A { ccg45 --permission-mode auto @args }
-function ccg45vA { ccg45v --permission-mode auto @args }
-function ccg46A { ccg46 --permission-mode auto @args }
-function ccg47A { ccg47 --permission-mode auto @args }
 function ccg5tA { ccg5t --permission-mode auto @args }
 function ccg53A { ccg53 --permission-mode auto @args }
 function ccg54A { ccg54 --permission-mode auto @args }
@@ -537,195 +521,6 @@ function New-ClaudeGlm5tWrapper {
     Write-Host "OK: Installed claude-glm-5-turbo at $wrapperPath" -ForegroundColor Green
 }
 
-# Create the GLM-4.7 wrapper
-function New-ClaudeGlm47Wrapper {
-    $wrapperPath = Join-Path $UserBinDir "claude-glm-4.7.ps1"
-
-    # Build wrapper content using array and join to avoid nested here-strings
-    $wrapperContent = @(
-        '# Claude-GLM-4.7 - Claude Code with Z.AI GLM-4.7 (Standard Model)',
-        '',
-        '# Set Z.AI environment variables',
-        '$env:ANTHROPIC_BASE_URL = "https://api.z.ai/api/anthropic"',
-        "`$env:ANTHROPIC_AUTH_TOKEN = `"$ZaiApiKey`"",
-        '$env:ANTHROPIC_DEFAULT_OPUS_MODEL = "glm-4.7"',
-        '$env:ANTHROPIC_DEFAULT_SONNET_MODEL = "glm-4.7"',
-        '$env:ANTHROPIC_DEFAULT_HAIKU_MODEL = "glm-4.7"',
-        '',
-        '# Use custom config directory to avoid conflicts',
-        "`$env:CLAUDE_HOME = `"$Glm47ConfigDir`"",
-        '',
-        '# Create config directory if it doesn''t exist',
-        'if (-not (Test-Path $env:CLAUDE_HOME)) {',
-        '    New-Item -ItemType Directory -Path $env:CLAUDE_HOME -Force | Out-Null',
-        '}',
-        '',
-        '# Create/update settings file with GLM configuration',
-        '$settingsJson = "{`"env`":{`"ANTHROPIC_BASE_URL`":`"https://api.z.ai/api/anthropic`",`"ANTHROPIC_AUTH_TOKEN`":`"' + $ZaiApiKey + '`",`"ANTHROPIC_DEFAULT_OPUS_MODEL`":`"glm-4.7`",`"ANTHROPIC_DEFAULT_SONNET_MODEL`":`"glm-4.7`",`"ANTHROPIC_DEFAULT_HAIKU_MODEL`":`"glm-4.7`"}}"',
-        $WrapperSettingsWriteBlock,
-        '',
-        '# Launch Claude Code with custom config',
-        'Write-Host "LAUNCH: Starting Claude Code with GLM-4.7 (Standard Model)..."',
-        'Write-Host "CONFIG: Config directory: $env:CLAUDE_HOME"',
-        'Write-Host ""',
-        '',
-        '# Check if claude exists',
-        'if (-not (Get-Command claude -ErrorAction SilentlyContinue)) {',
-        '    Write-Host "ERROR: ''claude'' command not found!"',
-        '    Write-Host "Please ensure Claude Code is installed and in your PATH"',
-        '    exit 1',
-        '}',
-        '',
-        '# Run the actual claude command',
-        '& claude $args'
-    ) -join "`n"
-
-    Set-Content -Path $wrapperPath -Value $wrapperContent
-    Protect-KeyFile -Path $wrapperPath
-    Write-Host "OK: Installed claude-glm-4.7 at $wrapperPath" -ForegroundColor Green
-}
-
-# Create the GLM-4.5 wrapper
-function New-ClaudeGlm45Wrapper {
-    $wrapperPath = Join-Path $UserBinDir "claude-glm-4.5.ps1"
-
-    $wrapperContent = @(
-        '# Claude-GLM-4.5 - Claude Code with Z.AI GLM-4.5',
-        '',
-        '# Set Z.AI environment variables',
-        '$env:ANTHROPIC_BASE_URL = "https://api.z.ai/api/anthropic"',
-        "`$env:ANTHROPIC_AUTH_TOKEN = `"$ZaiApiKey`"",
-        '$env:ANTHROPIC_DEFAULT_OPUS_MODEL = "glm-4.5"',
-        '$env:ANTHROPIC_DEFAULT_SONNET_MODEL = "glm-4.5"',
-        '$env:ANTHROPIC_DEFAULT_HAIKU_MODEL = "glm-4.7"',
-        '',
-        '# Use custom config directory to avoid conflicts',
-        "`$env:CLAUDE_HOME = `"$Glm45ConfigDir`"",
-        '',
-        '# Create config directory if it doesn''t exist',
-        'if (-not (Test-Path $env:CLAUDE_HOME)) {',
-        '    New-Item -ItemType Directory -Path $env:CLAUDE_HOME -Force | Out-Null',
-        '}',
-        '',
-        '# Create/update settings file with GLM configuration',
-        '$settingsJson = "{`"env`":{`"ANTHROPIC_BASE_URL`":`"https://api.z.ai/api/anthropic`",`"ANTHROPIC_AUTH_TOKEN`":`"' + $ZaiApiKey + '`",`"ANTHROPIC_DEFAULT_OPUS_MODEL`":`"glm-4.5`",`"ANTHROPIC_DEFAULT_SONNET_MODEL`":`"glm-4.5`",`"ANTHROPIC_DEFAULT_HAIKU_MODEL`":`"glm-4.7`"}}"',
-        $WrapperSettingsWriteBlock,
-        '',
-        '# Launch Claude Code with custom config',
-        'Write-Host "LAUNCH: Starting Claude Code with GLM-4.5..."',
-        'Write-Host "CONFIG: Config directory: $env:CLAUDE_HOME"',
-        'Write-Host ""',
-        '',
-        '# Check if claude exists',
-        'if (-not (Get-Command claude -ErrorAction SilentlyContinue)) {',
-        '    Write-Host "ERROR: ''claude'' command not found!"',
-        '    Write-Host "Please ensure Claude Code is installed and in your PATH"',
-        '    exit 1',
-        '}',
-        '',
-        '# Run the actual claude command',
-        '& claude $args'
-    ) -join "`n"
-
-    Set-Content -Path $wrapperPath -Value $wrapperContent
-    Protect-KeyFile -Path $wrapperPath
-    Write-Host "OK: Installed claude-glm-4.5 at $wrapperPath" -ForegroundColor Green
-}
-
-# Create the GLM-4.5V (vision) wrapper
-function New-ClaudeGlm45vWrapper {
-    $wrapperPath = Join-Path $UserBinDir "claude-glm-4.5v.ps1"
-
-    $wrapperContent = @(
-        '# Claude-GLM-4.5V - Claude Code with Z.AI GLM-4.5V (Vision)',
-        '',
-        '# Set Z.AI environment variables',
-        '$env:ANTHROPIC_BASE_URL = "https://api.z.ai/api/anthropic"',
-        "`$env:ANTHROPIC_AUTH_TOKEN = `"$ZaiApiKey`"",
-        '$env:ANTHROPIC_DEFAULT_OPUS_MODEL = "glm-4.5v"',
-        '$env:ANTHROPIC_DEFAULT_SONNET_MODEL = "glm-4.5v"',
-        '$env:ANTHROPIC_DEFAULT_HAIKU_MODEL = "glm-4.7"',
-        '',
-        '# Use custom config directory to avoid conflicts',
-        "`$env:CLAUDE_HOME = `"$Glm45vConfigDir`"",
-        '',
-        '# Create config directory if it doesn''t exist',
-        'if (-not (Test-Path $env:CLAUDE_HOME)) {',
-        '    New-Item -ItemType Directory -Path $env:CLAUDE_HOME -Force | Out-Null',
-        '}',
-        '',
-        '# Create/update settings file with GLM configuration',
-        '$settingsJson = "{`"env`":{`"ANTHROPIC_BASE_URL`":`"https://api.z.ai/api/anthropic`",`"ANTHROPIC_AUTH_TOKEN`":`"' + $ZaiApiKey + '`",`"ANTHROPIC_DEFAULT_OPUS_MODEL`":`"glm-4.5v`",`"ANTHROPIC_DEFAULT_SONNET_MODEL`":`"glm-4.5v`",`"ANTHROPIC_DEFAULT_HAIKU_MODEL`":`"glm-4.7`"}}"',
-        $WrapperSettingsWriteBlock,
-        '',
-        '# Launch Claude Code with custom config',
-        'Write-Host "VISION: Starting Claude Code with GLM-4.5V (Vision)..."',
-        'Write-Host "CONFIG: Config directory: $env:CLAUDE_HOME"',
-        'Write-Host ""',
-        '',
-        '# Check if claude exists',
-        'if (-not (Get-Command claude -ErrorAction SilentlyContinue)) {',
-        '    Write-Host "ERROR: ''claude'' command not found!"',
-        '    Write-Host "Please ensure Claude Code is installed and in your PATH"',
-        '    exit 1',
-        '}',
-        '',
-        '# Run the actual claude command',
-        '& claude $args'
-    ) -join "`n"
-
-    Set-Content -Path $wrapperPath -Value $wrapperContent
-    Protect-KeyFile -Path $wrapperPath
-    Write-Host "OK: Installed claude-glm-4.5v at $wrapperPath" -ForegroundColor Green
-}
-
-# Create the GLM-4.6 wrapper
-function New-ClaudeGlm46Wrapper {
-    $wrapperPath = Join-Path $UserBinDir "claude-glm-4.6.ps1"
-
-    $wrapperContent = @(
-        '# Claude-GLM-4.6 - Claude Code with Z.AI GLM-4.6',
-        '',
-        '# Set Z.AI environment variables',
-        '$env:ANTHROPIC_BASE_URL = "https://api.z.ai/api/anthropic"',
-        "`$env:ANTHROPIC_AUTH_TOKEN = `"$ZaiApiKey`"",
-        '$env:ANTHROPIC_DEFAULT_OPUS_MODEL = "glm-4.6"',
-        '$env:ANTHROPIC_DEFAULT_SONNET_MODEL = "glm-4.6"',
-        '$env:ANTHROPIC_DEFAULT_HAIKU_MODEL = "glm-4.7"',
-        '',
-        '# Use custom config directory to avoid conflicts',
-        "`$env:CLAUDE_HOME = `"$Glm46ConfigDir`"",
-        '',
-        '# Create config directory if it doesn''t exist',
-        'if (-not (Test-Path $env:CLAUDE_HOME)) {',
-        '    New-Item -ItemType Directory -Path $env:CLAUDE_HOME -Force | Out-Null',
-        '}',
-        '',
-        '# Create/update settings file with GLM configuration',
-        '$settingsJson = "{`"env`":{`"ANTHROPIC_BASE_URL`":`"https://api.z.ai/api/anthropic`",`"ANTHROPIC_AUTH_TOKEN`":`"' + $ZaiApiKey + '`",`"ANTHROPIC_DEFAULT_OPUS_MODEL`":`"glm-4.6`",`"ANTHROPIC_DEFAULT_SONNET_MODEL`":`"glm-4.6`",`"ANTHROPIC_DEFAULT_HAIKU_MODEL`":`"glm-4.7`"}}"',
-        $WrapperSettingsWriteBlock,
-        '',
-        '# Launch Claude Code with custom config',
-        'Write-Host "LAUNCH: Starting Claude Code with GLM-4.6..."',
-        'Write-Host "CONFIG: Config directory: $env:CLAUDE_HOME"',
-        'Write-Host ""',
-        '',
-        '# Check if claude exists',
-        'if (-not (Get-Command claude -ErrorAction SilentlyContinue)) {',
-        '    Write-Host "ERROR: ''claude'' command not found!"',
-        '    Write-Host "Please ensure Claude Code is installed and in your PATH"',
-        '    exit 1',
-        '}',
-        '',
-        '# Run the actual claude command',
-        '& claude $args'
-    ) -join "`n"
-
-    Set-Content -Path $wrapperPath -Value $wrapperContent
-    Protect-KeyFile -Path $wrapperPath
-    Write-Host "OK: Installed claude-glm-4.6 at $wrapperPath" -ForegroundColor Green
-}
-
 # Create the GLM-5.3 wrapper (1M context)
 function New-ClaudeGlm53Wrapper {
     $wrapperPath = Join-Path $UserBinDir "claude-glm-5.3.ps1"
@@ -906,6 +701,11 @@ function Remove-RetiredWrappers {
         "claude-glm-5.1.ps1",
         "claude-glm-5.2.ps1",
         "claude-glm-4.5-air.ps1",
+        # Dropped in 2.7.0: still served, but older than the GLM-5 line.
+        "claude-glm-4.5.ps1",
+        "claude-glm-4.5v.ps1",
+        "claude-glm-4.6.ps1",
+        "claude-glm-4.7.ps1",
         "claude-glm-fast.ps1"
     )
     $retiredShims = @(
@@ -913,6 +713,10 @@ function Remove-RetiredWrappers {
         "ccg51", "ccg51D", "ccg51Dd", "ccg51A",
         "ccg52", "ccg52D", "ccg52Dd", "ccg52A",
         "ccg45air", "ccg45airD", "ccg45airDd", "ccg45airA",
+        "ccg45", "ccg45D", "ccg45Dd", "ccg45A",
+        "ccg45v", "ccg45vD", "ccg45vDd", "ccg45vA",
+        "ccg46", "ccg46D", "ccg46Dd", "ccg46A",
+        "ccg47", "ccg47D", "ccg47Dd", "ccg47A",
         "ccf"
     )
 
@@ -938,7 +742,7 @@ function Remove-RetiredWrappers {
             Remove-Item $path -Force -ErrorAction SilentlyContinue
             if (Test-Path $path) {
                 Write-Host "WARNING: Could not remove retired CMD shim: $path" -ForegroundColor Yellow
-                Write-Host "   Delete it manually - it still launches a model name that is no longer served." -ForegroundColor Yellow
+                Write-Host "   Delete it manually - it still launches a command this version no longer ships." -ForegroundColor Yellow
             } else {
                 $removed++
             }
@@ -946,7 +750,7 @@ function Remove-RetiredWrappers {
     }
 
     if ($removed -gt 0) {
-        Write-Host "CLEANUP: Removed $removed retired wrapper/shim file(s) - that model is no longer served under its own name" -ForegroundColor Yellow
+        Write-Host "CLEANUP: Removed $removed retired wrapper/shim file(s) - this version no longer ships them" -ForegroundColor Yellow
     }
 }
 
@@ -1048,10 +852,6 @@ function Add-CmdShims {
     New-CmdShim -Name "ccg5t"    -TargetScript (Join-Path $UserBinDir "claude-glm-5-turbo.ps1")
     New-CmdShim -Name "ccg53"    -TargetScript (Join-Path $UserBinDir "claude-glm-5.3.ps1")
     New-CmdShim -Name "ccg54"    -TargetScript (Join-Path $UserBinDir "claude-glm-5.4.ps1")
-    New-CmdShim -Name "ccg47"    -TargetScript (Join-Path $UserBinDir "claude-glm-4.7.ps1")
-    New-CmdShim -Name "ccg46"    -TargetScript (Join-Path $UserBinDir "claude-glm-4.6.ps1")
-    New-CmdShim -Name "ccg45"    -TargetScript (Join-Path $UserBinDir "claude-glm-4.5.ps1")
-    New-CmdShim -Name "ccg45v"   -TargetScript (Join-Path $UserBinDir "claude-glm-4.5v.ps1")
 
     New-CmdShim -Name "ccgD"       -TargetScript (Join-Path $UserBinDir "claude-glm-5.4.ps1")      -ExtraArgs "--dangerously-skip-permissions"
     New-CmdShim -Name "ccgDd"      -TargetScript (Join-Path $UserBinDir "claude-glm-5.4.ps1")      -ExtraArgs "--dangerously-skip-permissions -d"
@@ -1061,20 +861,8 @@ function Add-CmdShims {
     New-CmdShim -Name "ccg53Dd"    -TargetScript (Join-Path $UserBinDir "claude-glm-5.3.ps1")      -ExtraArgs "--dangerously-skip-permissions -d"
     New-CmdShim -Name "ccg54D"     -TargetScript (Join-Path $UserBinDir "claude-glm-5.4.ps1")      -ExtraArgs "--dangerously-skip-permissions"
     New-CmdShim -Name "ccg54Dd"    -TargetScript (Join-Path $UserBinDir "claude-glm-5.4.ps1")      -ExtraArgs "--dangerously-skip-permissions -d"
-    New-CmdShim -Name "ccg47D"     -TargetScript (Join-Path $UserBinDir "claude-glm-4.7.ps1")      -ExtraArgs "--dangerously-skip-permissions"
-    New-CmdShim -Name "ccg47Dd"    -TargetScript (Join-Path $UserBinDir "claude-glm-4.7.ps1")      -ExtraArgs "--dangerously-skip-permissions -d"
-    New-CmdShim -Name "ccg46D"     -TargetScript (Join-Path $UserBinDir "claude-glm-4.6.ps1")      -ExtraArgs "--dangerously-skip-permissions"
-    New-CmdShim -Name "ccg46Dd"    -TargetScript (Join-Path $UserBinDir "claude-glm-4.6.ps1")      -ExtraArgs "--dangerously-skip-permissions -d"
-    New-CmdShim -Name "ccg45D"     -TargetScript (Join-Path $UserBinDir "claude-glm-4.5.ps1")      -ExtraArgs "--dangerously-skip-permissions"
-    New-CmdShim -Name "ccg45Dd"    -TargetScript (Join-Path $UserBinDir "claude-glm-4.5.ps1")      -ExtraArgs "--dangerously-skip-permissions -d"
-    New-CmdShim -Name "ccg45vD"    -TargetScript (Join-Path $UserBinDir "claude-glm-4.5v.ps1")     -ExtraArgs "--dangerously-skip-permissions"
-    New-CmdShim -Name "ccg45vDd"   -TargetScript (Join-Path $UserBinDir "claude-glm-4.5v.ps1")     -ExtraArgs "--dangerously-skip-permissions -d"
 
     New-CmdShim -Name "ccgA"       -TargetScript (Join-Path $UserBinDir "claude-glm-5.4.ps1")      -ExtraArgs "--permission-mode auto"
-    New-CmdShim -Name "ccg45A"     -TargetScript (Join-Path $UserBinDir "claude-glm-4.5.ps1")      -ExtraArgs "--permission-mode auto"
-    New-CmdShim -Name "ccg45vA"    -TargetScript (Join-Path $UserBinDir "claude-glm-4.5v.ps1")     -ExtraArgs "--permission-mode auto"
-    New-CmdShim -Name "ccg46A"     -TargetScript (Join-Path $UserBinDir "claude-glm-4.6.ps1")      -ExtraArgs "--permission-mode auto"
-    New-CmdShim -Name "ccg47A"     -TargetScript (Join-Path $UserBinDir "claude-glm-4.7.ps1")      -ExtraArgs "--permission-mode auto"
     New-CmdShim -Name "ccg5tA"     -TargetScript (Join-Path $UserBinDir "claude-glm-5-turbo.ps1")  -ExtraArgs "--permission-mode auto"
     New-CmdShim -Name "ccg53A"     -TargetScript (Join-Path $UserBinDir "claude-glm-5.3.ps1")      -ExtraArgs "--permission-mode auto"
     New-CmdShim -Name "ccg54A"     -TargetScript (Join-Path $UserBinDir "claude-glm-5.4.ps1")      -ExtraArgs "--permission-mode auto"
@@ -1351,10 +1139,6 @@ function Install-ClaudeGlm {
                     New-ClaudeGlm5tWrapper
                     New-ClaudeGlm53Wrapper
                     New-ClaudeGlm54Wrapper
-                    New-ClaudeGlm47Wrapper
-                    New-ClaudeGlm46Wrapper
-                    New-ClaudeGlm45vWrapper
-                    New-ClaudeGlm45Wrapper
                     Remove-RetiredWrappers
                     Add-PowerShellAliases
                     Add-CmdShims
@@ -1392,10 +1176,6 @@ function Install-ClaudeGlm {
                 New-ClaudeGlm5tWrapper
                 New-ClaudeGlm53Wrapper
                 New-ClaudeGlm54Wrapper
-                New-ClaudeGlm47Wrapper
-                New-ClaudeGlm46Wrapper
-                New-ClaudeGlm45vWrapper
-                New-ClaudeGlm45Wrapper
                 Remove-RetiredWrappers
                 Add-PowerShellAliases
                 Add-CmdShims
@@ -1436,20 +1216,12 @@ function Install-ClaudeGlm {
         Write-Host "   $UserBinDir\claude-glm-5-turbo.ps1"
         Write-Host "   $UserBinDir\claude-glm-5.3.ps1"
         Write-Host "   $UserBinDir\claude-glm-5.4.ps1"
-        Write-Host "   $UserBinDir\claude-glm-4.5.ps1"
-        Write-Host "   $UserBinDir\claude-glm-4.5v.ps1"
-        Write-Host "   $UserBinDir\claude-glm-4.6.ps1"
-        Write-Host "   $UserBinDir\claude-glm-4.7.ps1"
     }
 
     # Create wrappers
     New-ClaudeGlm5tWrapper
     New-ClaudeGlm53Wrapper
     New-ClaudeGlm54Wrapper
-    New-ClaudeGlm47Wrapper
-    New-ClaudeGlm46Wrapper
-    New-ClaudeGlm45vWrapper
-    New-ClaudeGlm45Wrapper
     Remove-RetiredWrappers
     Add-PowerShellAliases
     Add-CmdShims
@@ -1473,20 +1245,12 @@ function Install-ClaudeGlm {
     Write-Host "   claude-glm-5-turbo - GLM-5-Turbo"
     Write-Host "   claude-glm-5.3     - GLM-5.3 (1M context)"
     Write-Host "   claude-glm-5.4     - GLM-5.4 (default, 1M context)"
-    Write-Host "   claude-glm-4.7     - GLM-4.7"
-    Write-Host "   claude-glm-4.6     - GLM-4.6"
-    Write-Host "   claude-glm-4.5     - GLM-4.5"
-    Write-Host "   claude-glm-4.5v    - GLM-4.5V (vision)"
     Write-Host ""
     Write-Host "Aliases (GLM only -- your 'claude' command is left untouched):"
     Write-Host "   ccg      - claude-glm-5.4 (GLM-5.4, default, 1M context)"
     Write-Host "   ccgD     - ccg --dangerously-skip-permissions"
     Write-Host "   ccgDd    - ccg --dangerously-skip-permissions -d"
     Write-Host "   ccgA     - ccg --permission-mode auto"
-    Write-Host "   ccg45    - claude-glm-4.5 (GLM-4.5)"
-    Write-Host "   ccg45v   - claude-glm-4.5v (GLM-4.5V, vision)"
-    Write-Host "   ccg46    - claude-glm-4.6 (GLM-4.6)"
-    Write-Host "   ccg47    - claude-glm-4.7 (GLM-4.7)"
     Write-Host "   ccg5t    - claude-glm-5-turbo (GLM-5-Turbo)"
     Write-Host "   ccg53    - claude-glm-5.3 (GLM-5.3, 1M context)"
     Write-Host "   ccg54    - claude-glm-5.4 (GLM-5.4, same as ccg)"
@@ -1497,15 +1261,11 @@ function Install-ClaudeGlm {
         Write-Host "   $UserBinDir\claude-glm-5-turbo.ps1"
         Write-Host "   $UserBinDir\claude-glm-5.3.ps1"
         Write-Host "   $UserBinDir\claude-glm-5.4.ps1"
-        Write-Host "   $UserBinDir\claude-glm-4.5.ps1"
-        Write-Host "   $UserBinDir\claude-glm-4.5v.ps1"
-        Write-Host "   $UserBinDir\claude-glm-4.6.ps1"
-        Write-Host "   $UserBinDir\claude-glm-4.7.ps1"
     }
 
     Write-Host ""
     Write-Host "LOCATION: Installation location: $UserBinDir"
-    Write-Host "LOCATION: Config directories: $Glm45ConfigDir, $Glm45vConfigDir, $Glm46ConfigDir, $Glm47ConfigDir, $Glm5tConfigDir, $Glm53ConfigDir, $Glm54ConfigDir"
+    Write-Host "LOCATION: Config directories: $Glm5tConfigDir, $Glm53ConfigDir, $Glm54ConfigDir"
 }
 
 # Test error functionality if requested

@@ -18,7 +18,7 @@ Use [Z.AI's GLM models](https://z.ai) with [Claude Code](https://www.anthropic.c
 ## Features
 
 - 🚀 **Easy switching** between GLM and Claude models
-- ⚡ **Multiple GLM models**: GLM-5.4 (default, 1M context), GLM-5.3 (1M context), GLM-5-Turbo, GLM-4.7, GLM-4.6, GLM-4.5, and GLM-4.5V (vision) — the base model ID behind each shipped wrapper is verified to serve itself, not a silent stand-in
+- ⚡ **Multiple GLM models**: GLM-5.4 (default, 1M context), GLM-5.3 (1M context) and GLM-5-Turbo — the base model ID behind each shipped wrapper is verified to serve itself, not a silent stand-in
 - 🔒 **No sudo/admin required**: Installs to user's home directory
 - 🖥️ **Cross-platform**: Works on Windows, macOS, and Linux
 - 📁 **Isolated configs**: Each model uses its own config directory — no conflicts!
@@ -66,7 +66,7 @@ cd claude-glm-wrapper
 Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 ```
 
-**Anaconda/cmd:** Run the PowerShell installer once (as above). It now creates `.cmd` shims in `AppData\Local\Microsoft\WindowsApps`, so `ccg`, `ccgD`, `ccgDd`, `ccgA`, `ccg54`, `ccg53`, `ccg5t`, `ccg47`, `ccg46`, `ccg45`, and `ccg45v` work in `cmd.exe` and Anaconda prompts.
+**Anaconda/cmd:** Run the PowerShell installer once (as above). It now creates `.cmd` shims in `AppData\Local\Microsoft\WindowsApps`, so `ccg`, `ccgD`, `ccgDd`, `ccgA`, `ccg54`, `ccg53`, and `ccg5t` work in `cmd.exe` and Anaconda prompts.
 
 ### What the Installer Does
 
@@ -106,10 +106,6 @@ ccgD             # ccg --dangerously-skip-permissions
 ccg54            # Claude Code with GLM-5.4 (same as ccg)
 ccg53            # Claude Code with GLM-5.3 (1M context)
 ccg5t            # Claude Code with GLM-5-Turbo
-ccg47            # Claude Code with GLM-4.7
-ccg46            # Claude Code with GLM-4.6
-ccg45            # Claude Code with GLM-4.5
-ccg45v           # Claude Code with GLM-4.5V (vision)
 ```
 
 ### Available Commands & Aliases
@@ -123,16 +119,14 @@ The installer creates these commands and aliases. **The installer only manages G
 | `ccg54` | `claude-glm-5.4` | GLM-5.4 (same as `ccg`) | Explicit version alias |
 | `ccg53` | `claude-glm-5.3` | GLM-5.3 (1M context) | Previous flagship, kept as a fallback |
 | `ccg5t` | `claude-glm-5-turbo` | GLM-5-Turbo | Faster, lighter model — note it burns 2–3× plan quota per prompt |
-| `ccg47` | `claude-glm-4.7` | GLM-4.7 | Stable GLM version |
-| `ccg46` | `claude-glm-4.6` | GLM-4.6 | GLM-4.6 point release |
-| `ccg45` | `claude-glm-4.5` | GLM-4.5 | Older GLM version |
-| `ccg45v` | `claude-glm-4.5v` | GLM-4.5V (vision) | Multimodal / image understanding |
 
 Each GLM alias also has variant suffixes:
 - `D` / `Dd` → `--dangerously-skip-permissions` (and `-d` debug), e.g. `ccgD`, `ccg53Dd`
 - `A` → `--permission-mode auto` (auto mode), e.g. `ccgA`, `ccg53A`
 
-These apply to every GLM alias: `ccgD/Dd/A`, `ccg54D/Dd/A`, `ccg53D/Dd/A`, `ccg5tD/Dd/A`, `ccg47D/Dd/A`, `ccg46D/Dd/A`, `ccg45D/Dd/A`, `ccg45vD/Dd/A`.
+These apply to every GLM alias: `ccgD/Dd/A`, `ccg54D/Dd/A`, `ccg53D/Dd/A`, `ccg5tD/Dd/A`.
+
+**Removed in 2.7.0:** the wrappers older than GLM-5 (`ccg45`, `ccg45v`, `ccg46`, `ccg47`). Re-running the installer deletes their scripts and aliases; their config directories are kept. `glm-4.7` is still used as the Haiku-tier model.
 
 **Model tiers:** each wrapper maps Claude Code's Opus and Sonnet tiers to its own GLM model, and the Haiku (background/fast) tier to `glm-4.7`. The default `ccg`/`ccg54` wrapper uses `glm-5.4[1m]` (and `ccg53` uses `glm-5.3[1m]`) for the 1M-token context window (with `CLAUDE_CODE_AUTO_COMPACT_WINDOW=900000`, ~250K headroom below the 1M ceiling).
 
@@ -147,7 +141,7 @@ Z.AI **silently reroutes** retired model IDs: a request still returns HTTP 200, 
 
 Because a wrapper named after those IDs no longer runs the model its name promises, `ccg52`, `ccg51`, `ccg5`, `ccg45air` and `ccf` have been removed. Re-running the installer deletes their wrapper scripts and strips their aliases from your shell rc file. Their config directories (`~/.claude-glm-52` etc.) are **left alone** — they hold your own session state, not installer output.
 
-If you used one of these, the replacement is: `ccg52`/`ccg51`/`ccg5` → **`ccg`** (or `ccg53`), and `ccg45air`/`ccf` → **`ccg47`**.
+If you used one of these, the replacement is: `ccg52`/`ccg51`/`ccg5` → **`ccg`** (or `ccg53`), and `ccg45air`/`ccf` → **`ccg`**.
 
 **Note on availability:** not every model is in every Z.ai billing plan, and reachability alone is not proof a model is real. `smoke_test_models.sh` compares the model you request against the model that answers, and reports `PASS` / `UNKNOWN` / `REROUTED` / `FAIL` accordingly.
 
@@ -158,7 +152,7 @@ If you used one of these, the replacement is: `ccg52`/`ccg51`/`ccg5` → **`ccg`
 ### How It Works
 
 Each command starts a **separate Claude Code session** with different configurations:
-- `ccg`, `ccg54`, `ccg53`, `ccg5t`, `ccg47`, `ccg46`, `ccg45`, and `ccg45v` use Z.AI's API with your Z.AI key
+- `ccg`, `ccg54`, `ccg53`, and `ccg5t` use Z.AI's API with your Z.AI key
 - `claude` (and any `ccd`/`ccdD`/`claudeD` aliases you set up yourself) uses Anthropic's API with your Anthropic key — completely untouched by this installer
 - Your configurations **never conflict** — they're stored in separate directories
 
@@ -170,10 +164,10 @@ ccg
 # Opens Claude Code using GLM-5.4 (1M context)
 ```
 
-**Use GLM-4.7:**
+**Use GLM-5.3:**
 ```bash
-ccg47
-# Opens Claude Code using GLM-4.7
+ccg53
+# Opens Claude Code using GLM-5.3
 ```
 
 **Need faster responses? Use the turbo model:**
@@ -190,8 +184,8 @@ claude
 
 **Pass arguments like normal:**
 ```bash
-ccg47 --help
-ccg47 "refactor this function"
+ccg53 --help
+ccg53 "refactor this function"
 ccg "quick question about Python"
 ```
 
@@ -218,7 +212,7 @@ For detailed documentation on workflows, configuration, troubleshooting, and mor
 This fork includes the following modifications:
 
 - **Security Fix**: Fixed command injection vulnerability in error reporting
-- **Alias Update**: short `ccg` is the default (GLM-5.4, 1M context); plus `ccg54`, `ccg53`, `ccg5t`, `ccg47`, `ccg46`, `ccg45`, `ccg45v` for explicit versions
+- **Alias Update**: short `ccg` is the default (GLM-5.4, 1M context); plus `ccg54`, `ccg53`, `ccg5t` for explicit versions
 - **Default GLM alias**: `ccg` → `claude-glm-5.4` (`glm-5.4[1m]` with 1M context); `ccgD` → `ccg --dangerously-skip-permissions`
 - **Consolidated to models that actually serve themselves**: Z.AI silently reroutes retired IDs (`glm-5.2`/`glm-5.1`/`glm-5` → `glm-5.3`, `glm-4.5-air` → `glm-4.7`) while still returning HTTP 200, so wrappers named after them were misleading. `ccg52`, `ccg51`, `ccg5`, `ccg45air` and `ccf` are removed, and re-running the installer cleans up their scripts and aliases
 - **Tier mapping**: each wrapper sets `ANTHROPIC_DEFAULT_OPUS_MODEL` and `ANTHROPIC_DEFAULT_SONNET_MODEL` to its own GLM model and `ANTHROPIC_DEFAULT_HAIKU_MODEL` to `glm-4.7` (the model that answers a `glm-4.5-air` request anyway)

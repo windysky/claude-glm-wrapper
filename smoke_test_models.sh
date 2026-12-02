@@ -47,10 +47,8 @@ DEFAULT_MODELS=(
     "glm-5.4"
     "glm-5.3"
     "glm-5-turbo"
+    # Not a wrapper of its own: every wrapper uses it for the Haiku tier.
     "glm-4.7"
-    "glm-4.6"
-    "glm-4.5"
-    "glm-4.5v"
     # Retired IDs, probed on purpose: they still return HTTP 200 but are served
     # by a successor. Expect REROUTED. If one of these ever reports PASS again,
     # Z.AI un-retired it and it may deserve a wrapper back.
