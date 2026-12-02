@@ -1548,6 +1548,43 @@ check_claude_installation() {
 }
 
 # Main installation
+# On WSL, Windows keeps its own wrappers under %USERPROFILE% that only
+# install.ps1 can update. Offer to run it. Default is No, and nothing happens
+# without a terminal: a sandboxed HOME does not protect the Windows side.
+offer_windows_install() {
+    grep -qi microsoft "${PROC_VERSION_FILE:-/proc/version}" 2>/dev/null || return 0
+    [ -t 0 ] || return 0
+
+    local ps_exe ps1 win_temp staged answer=""
+    ps_exe=$(command -v powershell.exe 2>/dev/null) || ps_exe="/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe"
+    [ -x "$ps_exe" ] || return 0
+
+    echo ""
+    echo "🪟 WSL detected: this run did NOT change the Windows-side commands (ccg.cmd etc.)."
+    ps1="$(dirname "${BASH_SOURCE[0]}")/install.ps1"
+    if [ ! -f "$ps1" ]; then
+        echo "   To update Windows, run install.ps1 in Windows PowerShell (see README)."
+        return 0
+    fi
+    read -r -p "Run the Windows installer (install.ps1) now? (y/N): " answer || answer=""
+    case "$answer" in
+        y|Y) ;;
+        *) echo "   Skipped. Windows was left unchanged."; return 0 ;;
+    esac
+
+    # Run a copy from the Windows temp folder rather than from a \\wsl path.
+    win_temp=$("$ps_exe" -NoProfile -Command "[Console]::Write(\$env:TEMP)" < /dev/null 2>/dev/null | tr -d '\r') || win_temp=""
+    if [ -z "$win_temp" ] || ! staged="$(wslpath -u "$win_temp")/claude-glm-install.ps1" || ! cp "$ps1" "$staged"; then
+        echo "⚠️  Could not copy install.ps1 to Windows. Run it there by hand."
+        return 0
+    fi
+    if ! "$ps_exe" -NoProfile -ExecutionPolicy Bypass -File "${win_temp}\\claude-glm-install.ps1"; then
+        echo "⚠️  The Windows installer reported an error. The WSL installation is unaffected."
+    fi
+    rm -f "$staged"
+    return 0
+}
+
 main() {
     echo "🔧 Claude-GLM Server-Friendly Installer"
     echo "========================================"
@@ -1599,6 +1636,7 @@ main() {
                     create_shell_aliases
                     sync_moai_env_glm
                     echo "✅ API key updated!"
+                    offer_windows_install
                     exit 0
                 fi
                 ;;
@@ -1634,6 +1672,7 @@ main() {
                 create_shell_aliases
                 sync_moai_env_glm
                 echo "✅ Reset complete!"
+                offer_windows_install
                 exit 0
                 ;;
             3)
@@ -1733,6 +1772,8 @@ main() {
     echo ""
     echo "📁 Installation location: $USER_BIN_DIR"
     echo "📁 Config directories: ~/.claude-glm-45, ~/.claude-glm-45v, ~/.claude-glm-46, ~/.claude-glm-47, ~/.claude-glm-5-turbo, ~/.claude-glm-53, ~/.claude-glm-54"
+
+    offer_windows_install
 }
 
 # Error handler

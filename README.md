@@ -33,6 +33,8 @@ Use [Z.AI's GLM models](https://z.ai) with [Claude Code](https://www.anthropic.c
 
 ### macOS / Linux / WSL2
 
+> **WSL2:** Windows keeps its own `ccg` commands. When you run `install.sh` from a local clone inside WSL, it asks at the end whether to run `install.ps1` for the Windows side too (default: no). With the one-line `curl` install, run the Windows installer yourself.
+
 ```bash
 bash <(curl -fsSL https://raw.githubusercontent.com/windysky/claude-glm-wrapper/main/install.sh)
 source ~/.zshrc  # or ~/.bashrc
