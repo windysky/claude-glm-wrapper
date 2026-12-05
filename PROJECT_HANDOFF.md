@@ -1,10 +1,10 @@
 # Project Handoff
 
 ## 1. Project Overview
-- Purpose: Local wrapper/installer scripts to run Claude Code against Z.AI GLM models via per-model `CLAUDE_HOME` directories.
+- Purpose: Local wrapper/installer scripts to run Claude Code against Z.AI GLM models. Each wrapper exports the Z.AI endpoint, key and model for its own process only. Sessions share the normal `~/.claude`: `CLAUDE_HOME`, which the wrappers set, is not a Claude Code variable, so the per-model `~/.claude-glm-*` folders hold only a `settings.json` key copy that the installer and smoke test read back (§5, 2026-12-05).
 - Scope: Cross-platform install scripts + docs for `ccg`/`ccg54` (GLM-5.4, default, 1M context), `ccg53` (GLM-5.3, fallback) and `ccg5t` (GLM-5-Turbo) — **3 wrappers** (2.7.0 dropped the pre-GLM-5 ones: 4.5, 4.5v, 4.6, 4.7). Each uses Z.AI's opus/sonnet/haiku tier scheme (opus+sonnet = its own model, haiku = `glm-4.7`). Installer manages GLM aliases only.
 - **Retired in Phase 17** (Z.AI silently reroutes these IDs while still returning HTTP 200): `ccg52`/`ccg51`/`ccg5` (served by glm-5.3), `ccg45air`/`ccf` (served by glm-4.7). The installer now deletes their wrapper scripts and strips their aliases on re-run.
-- Last updated: 2026-12-02 14:43 CST
+- Last updated: 2026-12-05
 - Last coding CLI used (informational): Claude Code CLI (Opus 5.5)
 - Current version: 2.7.0 (package.json)
 - Latest commit on `main`: the 2.7.0 records commit, above `a5f4d0a` (2.7.0 removal), above `a636934` (WSL offers to run the Windows installer). GitHub Actions is disabled for this repository, so no CI result exists for any of these (§4).
@@ -149,6 +149,14 @@
   - How: sync with smart-rsync (it carries the code, not installer output), then in a plain WSL terminal `bash install.sh` → 2 → `y` for Windows → 2.
   - Not verified: a live `ccg` session with `glm-5.4[1m]`.
   - Last updated: 2026-12-02 14:43 CST. Log: session 2026-12-02 14:43 CST.
+  - 2026-12-05: on hold by the user's decision.
+
+- Add an opt-in removal option to the installers: remove the wrappers, their aliases and `.cmd` shims, the `~/.claude-glm-*` key copies, and the GLM key in `~/.moai/.env.glm`, only when the user picks it.
+  - Status: Idea, requested 2026-12-05. Not designed. Nothing is to be deleted before it exists.
+
+- `CLAUDE_HOME` and the per-launch `settings.json` write are dead code for Claude Code (it never reads them) but are kept: the installers and `smoke_test_models.sh` read that file as a fallback key source. 2026-12-05 chose to correct only the comments and README (option C); removing the write is open.
+  - Evidence: every `~/.claude-glm-*` folder on WSL (9) and Windows (2) holds only `settings.json` or nothing, no `projects/` or history; `~/.claude/settings.json` has `model: opus` and no `ANTHROPIC_*` env, so the wrapper exports win and `opus` resolves to the GLM model. Not observed: `/status` inside a live `ccg` session.
+  - Side effect to remember: anything added to `~/.claude/settings.json` `env` (for example `ANTHROPIC_BASE_URL`) also reaches GLM sessions.
 
 > **The Phase 19 SPEC queue is executed** (status as of 2026-10-31). `.moai/specs/` is gitignored and local-only.
 > **Done** — `SPEC_INDEPENDENT_REVIEW_ORCHESTRATOR_FIXES.md` (verdict APPROVED ×4) · `SPEC_LOW_DEFECTS_CLEANUP.md` (4 fixes, `10a3dbe`) · `SPEC_SHELLCHECK_BASELINE.md` (Option B) · and, from the findings queue, `SPEC_CCX_UNCONDITIONAL_DELETE` · `SPEC_FINGERPRINT_COMMENT_MATCH` · `SPEC_DEBUG_FLAG_DEAD` (shipped 2026-08-23; each re-checked in `install.sh` on 2026-10-31 — `debug_log` at :57, assignment-only fingerprint match at :925, `ccx` proxy-marker gate at :956).

@@ -7,6 +7,7 @@ Bounded active log for the claude-glm-wrapper installer (Claude Code wrappers fo
 - logs/PROJECT_LOG_2026-H1.md — 16 sessions (2026-02 … 2026-06)
 
 ## Session Index (active, newest first)
+- 2026-12-05 (CLAUDE_HOME finding — comments and README corrected)
 - 2026-12-02 14:43 CST (close — 2.7.0 on home)
 - 2026-12-02 14:40 CST (Phases 22-23)
 - 2026-11-28 08:49 CST (Phase 21 — GLM-5.4 wrapper, ccg default moved to 5.4)
@@ -19,6 +20,13 @@ Bounded active log for the claude-glm-wrapper installer (Claude Code wrappers fo
 - 2026-08-16 08:50 CDT (Phase 17 GLM-5.3 + consolidation)
 
 ---
+
+## Session 2026-12-05 (CLAUDE_HOME finding — comments and README corrected)
+- Coding CLI used: Claude Code CLI 2.1.337 (Opus 5.5)
+- Committed the 2026-12-02 end-of-session records (`0fe4245`).
+- Found that `CLAUDE_HOME` is not a Claude Code variable (the documented one is `CLAUDE_CONFIG_DIR`): every `~/.claude-glm-*` folder holds only the wrapper-written `settings.json`, so GLM sessions have always shared `~/.claude`. It caused no trouble because the shared settings carry no `ANTHROPIC_*` env and `model: opus` resolves through `ANTHROPIC_DEFAULT_OPUS_MODEL`.
+- The user chose option C: correct only the description. Changed the wrapper-emitted comment (3 in `install.sh`, 3 in `install.ps1`), the retired-wrapper comment (1 each) and two README lines. No code line changed. `bash -n install.sh` OK; Windows PowerShell 5.1.26100 parse of `install.ps1`: 0 errors. The launch message "Config directory" still names the unused folder.
+- Office/notebook install put on hold. New idea recorded: an opt-in removal option (HANDOFF §4).
 
 ## Session 2026-12-02 14:43 CST (close — 2.7.0 on home)
 - Coding CLI used: Claude Code CLI
