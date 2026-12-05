@@ -151,8 +151,8 @@
   - Last updated: 2026-12-02 14:43 CST. Log: session 2026-12-02 14:43 CST.
   - 2026-12-05: on hold by the user's decision.
 
-- Add an opt-in removal option to the installers: remove the wrappers, their aliases and `.cmd` shims, the `~/.claude-glm-*` key copies, and the GLM key in `~/.moai/.env.glm`, only when the user picks it.
-  - Status: Idea, requested 2026-12-05. Not designed. Nothing is to be deleted before it exists.
+- `uninstall.sh` (dry run by default, `--apply`, `--wsl-only`, `--comment`): removes the installer aliases, wrappers, `~/.claude-glm*` folders, `~/.claude-proxy`, Windows shims/profile lines, and blanks `GLM_API_KEY` in `~/.moai/.env.glm`.
+  - Status: Written and committed 2026-12-05; **never run with `--apply` on a real machine.** Reviewed by two independent read-only reviewers (all findings fixed or deliberately kept). Rehearsed on fake HOMEs: user aliases kept, BOM/CRLF/no-final-newline handled, failure leaves files byte-identical, idempotent. Real dry run on home: 39 items (16 WSL, 23 Windows). Not rehearsed: real `--apply`, rewriting the OneDrive PowerShell profile, PowerShell 7, ShellCheck.
 
 - `CLAUDE_HOME` and the per-launch `settings.json` write are dead code for Claude Code (it never reads them) but are kept: the installers and `smoke_test_models.sh` read that file as a fallback key source. 2026-12-05 chose to correct only the comments and README (option C); removing the write is open.
   - Evidence: every `~/.claude-glm-*` folder on WSL (9) and Windows (2) holds only `settings.json` or nothing, no `projects/` or history; `~/.claude/settings.json` has `model: opus` and no `ANTHROPIC_*` env, so the wrapper exports win and `opus` resolves to the GLM model. Not observed: `/status` inside a live `ccg` session.

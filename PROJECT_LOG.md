@@ -26,7 +26,8 @@ Bounded active log for the claude-glm-wrapper installer (Claude Code wrappers fo
 - Committed the 2026-12-02 end-of-session records (`0fe4245`).
 - Found that `CLAUDE_HOME` is not a Claude Code variable (the documented one is `CLAUDE_CONFIG_DIR`): every `~/.claude-glm-*` folder holds only the wrapper-written `settings.json`, so GLM sessions have always shared `~/.claude`. It caused no trouble because the shared settings carry no `ANTHROPIC_*` env and `model: opus` resolves through `ANTHROPIC_DEFAULT_OPUS_MODEL`.
 - The user chose option C: correct only the description. Changed the wrapper-emitted comment (3 in `install.sh`, 3 in `install.ps1`), the retired-wrapper comment (1 each) and two README lines. No code line changed. `bash -n install.sh` OK; Windows PowerShell 5.1.26100 parse of `install.ps1`: 0 errors. The launch message "Config directory" still names the unused folder.
-- Office/notebook install put on hold. New idea recorded: an opt-in removal option (HANDOFF §4).
+- Office/notebook install put on hold; no further installs on this machine either.
+- Wrote `uninstall.sh` at the user's request (dry run by default). Two independent reviewers: the first found a missed legacy key folder `~/.claude-glm` (mode 644), user-alias over-matching, a silent SIGPIPE stop under `pipefail`, and unsafe partial writes; the second found a too-loose `z.ai` fingerprint and the legacy `~/.claude-proxy`. All reproduced or read in code and fixed; emptying `GLM_API_KEY` kept on purpose. Not run with `--apply`.
 
 ## Session 2026-12-02 14:43 CST (close — 2.7.0 on home)
 - Coding CLI used: Claude Code CLI
