@@ -189,6 +189,19 @@ ccg53 "refactor this function"
 ccg "quick question about Python"
 ```
 
+## Uninstall
+
+`uninstall.sh` removes what the installers put on the machine. It lists everything first and changes nothing unless you add `--apply`.
+
+```bash
+bash uninstall.sh                     # dry run: list what would be removed
+bash uninstall.sh --apply             # remove it (WSL side, and the Windows side when run on WSL)
+bash uninstall.sh --apply --wsl-only  # leave the Windows side alone
+bash uninstall.sh --apply --comment   # comment the aliases out instead of deleting them
+```
+
+It removes the installer's own alias lines (a backup of each changed rc/profile file is kept next to it), the `claude-glm*` wrappers, the `~/.claude-glm*` folders, the old `~/.claude-proxy`, the Windows `ccg*.cmd` shims, and empties `GLM_API_KEY` in `~/.moai/.env.glm` (so `moai glm` has no key afterwards). It leaves `~/.claude`, `claude` itself and your own aliases alone, and marks anything it is unsure about as `skip`. Deleting local copies does not revoke the Z.AI key; do that on the Z.AI website.
+
 ## More Documentation
 
 For detailed documentation on workflows, configuration, troubleshooting, and more, please refer to the original repository:
