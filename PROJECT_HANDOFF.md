@@ -4,7 +4,7 @@
 - Purpose: Local wrapper/installer scripts to run Claude Code against Z.AI GLM models via per-model `CLAUDE_HOME` directories.
 - Scope: Cross-platform install scripts + docs for `ccg`/`ccg54` (GLM-5.4, default, 1M context), `ccg53` (GLM-5.3, fallback) and `ccg5t` (GLM-5-Turbo) — **3 wrappers** (2.7.0 dropped the pre-GLM-5 ones: 4.5, 4.5v, 4.6, 4.7). Each uses Z.AI's opus/sonnet/haiku tier scheme (opus+sonnet = its own model, haiku = `glm-4.7`). Installer manages GLM aliases only.
 - **Retired in Phase 17** (Z.AI silently reroutes these IDs while still returning HTTP 200): `ccg52`/`ccg51`/`ccg5` (served by glm-5.3), `ccg45air`/`ccf` (served by glm-4.7). The installer now deletes their wrapper scripts and strips their aliases on re-run.
-- Last updated: 2026-12-02 14:40 CST
+- Last updated: 2026-12-02 14:43 CST
 - Last coding CLI used (informational): Claude Code CLI (Opus 5.5)
 - Current version: 2.7.0 (package.json)
 - Latest commit on `main`: the 2.7.0 records commit, above `a5f4d0a` (2.7.0 removal), above `a636934` (WSL offers to run the Windows installer). GitHub Actions is disabled for this repository, so no CI result exists for any of these (§4).
@@ -140,19 +140,15 @@
 - Phase 22: `install.sh` on WSL offers to run `install.ps1` (default No; only with a terminal) — `a636934`. The user ran it and reported it works.
   - Status: Completed. Last updated: 2026-12-02 14:40 CST
 - Phase 23: 2.7.0 removes the `4.5`/`4.5v`/`4.6`/`4.7` wrappers; re-running either installer deletes their scripts, aliases and `.cmd` shims. Config directories are kept. Cleanup allow-lists and key-detection paths still name them on purpose.
-  - Status: Code committed (`a5f4d0a`); not yet run on any real machine (§4). Last updated: 2026-12-02 14:40 CST
+  - Status: Completed on home (WSL and Windows) in Session 2026-12-02 14:43 CST; office and notebook open (§4).
 
 ## 4. Outstanding Work
 
-- Run the 2.7.0 installer on each machine (Phase 23).
-  - Status: Open. On home, WSL and Windows have GLM-5.4 but still hold the four old wrappers (checked 2026-12-02 14:40 CST). Run `bash install.sh` in a plain WSL terminal, choose 2, answer `y` for Windows, choose 2. office and notebook have not been checked.
-  - Not verified: `Remove-RetiredWrappers` with the new names under PowerShell (parse only); survival of `~/.claude-glm-4x` directories on a real upgrade.
-
-- Install GLM-5.4 on each machine (Phase 21). (home: done on WSL and Windows as of 2026-12-02 14:40 CST; the details below predate that.)
-  - Status: Open. Nothing is installed anywhere yet: on home WSL2 `~/.local/bin/claude-glm-5.4` and `~/.claude-glm-54` are absent and `~/.bashrc` still has `alias ccg='claude-glm-5.3'` (checked 2026-11-28 08:49 CST).
-  - smart-rsync carries only `~/PROJECTS` (with `.git`), so it delivers the installer code but none of its output (`~/.local/bin`, `~/.claude-glm-*`, `~/.bashrc`). Each machine (home, office, notebook) needs its own run: back up `~/.bashrc`, then `bash install.sh` and choose Reset, in a plain terminal. Check with `type ccg` in a new shell → `claude-glm-5.4`. The installer output lies outside `~/PROJECTS`, so it cannot conflict with smart-rsync.
-  - Also open: a live `ccg` launch with `glm-5.4[1m]` (the bracket form cannot be probed through the raw API), and running `New-ClaudeGlm54Wrapper` under PowerShell.
-  - Last updated: 2026-11-28 08:49 CST
+- Run the 2.7.0 installer on office and notebook (Phases 21-23).
+  - Status: Open; neither machine has been checked. home is done: on WSL and Windows only `5-turbo`, `5.3`, `5.4` remain, 0 `ccg4*` shims (16 before the run) and 0 `ccg4*` bashrc aliases; `~/.claude-glm-45/46/47` kept (checked 2026-12-02 14:43 CST).
+  - How: sync with smart-rsync (it carries the code, not installer output), then in a plain WSL terminal `bash install.sh` → 2 → `y` for Windows → 2.
+  - Not verified: a live `ccg` session with `glm-5.4[1m]`.
+  - Last updated: 2026-12-02 14:43 CST. Log: session 2026-12-02 14:43 CST.
 
 > **The Phase 19 SPEC queue is executed** (status as of 2026-10-31). `.moai/specs/` is gitignored and local-only.
 > **Done** — `SPEC_INDEPENDENT_REVIEW_ORCHESTRATOR_FIXES.md` (verdict APPROVED ×4) · `SPEC_LOW_DEFECTS_CLEANUP.md` (4 fixes, `10a3dbe`) · `SPEC_SHELLCHECK_BASELINE.md` (Option B) · and, from the findings queue, `SPEC_CCX_UNCONDITIONAL_DELETE` · `SPEC_FINGERPRINT_COMMENT_MATCH` · `SPEC_DEBUG_FLAG_DEAD` (shipped 2026-08-23; each re-checked in `install.sh` on 2026-10-31 — `debug_log` at :57, assignment-only fingerprint match at :925, `ccx` proxy-marker gate at :956).
@@ -382,14 +378,14 @@
 
 ## 7. Restart Instructions
 
-> ## ▶ Nothing is mandatory.
+> ## ▶ Nothing is mandatory. Say "resume" (saved prompt: `NEXT_SESSION.md`).
 >
 > The three SPECs this block used to assign are **done** (Phase 19). Do not re-execute them, or `SPEC_SECURITY_APIKEY_INJECTION.md` (marked IMPLEMENTED in its own header). `.moai/specs/` is gitignored and local-only.
 >
-> **Primary next step:** run the 2.7.0 installer on each machine (§4, Phase 23). Optional: whether to make the repository private, whether to re-enable GitHub Actions (§4).
+> **Primary next step:** run the 2.7.0 installer on office and notebook (§4). Optional: whether to make the repository private, whether to re-enable GitHub Actions (§4).
 
 - Starting point:
-  0. **State at 2026-12-02 14:40 CST.** 2.7.0 committed and pushed; no machine has run it yet.
+  0. **State at 2026-12-02 14:43 CST.** 2.7.0 (`a5f4d0a`, records `f22eb6c`) pushed and installed on home. End-of-session record edits are uncommitted (commit on the user's word). Wiki: `concept/a-scripted-edit-that-ends-a-shell-function-at-the-first-closing-brace-cuts-inside-a-json-heredoc.md`.
   0b. **State at 2026-11-28 10:10 CST.** Phase 21 code `b618d32` and records `2cc74ce` are pushed; the end-of-session edits to the three records are uncommitted (commit only on the user's word). Nothing is installed yet (§4). Wiki: `concept/syncing-a-source-tree-delivers-the-installer-not-what-the-installer-installs.md` and the CI-disabled section added to `concept/a-green-ci-check-can-mean-nothing-ran.md`.
   0a. **Earlier state (2026-10-31 11:46 CDT).** Everything is committed and pushed: `origin/main` = `0598787`, divergence `0 0`, working tree clean — except possibly the close-out records (`PROJECT_HANDOFF.md`, `PROJECT_LOG.md`, `NEXT_SESSION.md`) if they have not been committed yet. Code commits this session: `819f3a9` (MoAI-ADK key sync), `48c8f93` (install.ps1 UTF-8 read fix), `17966fb` (npx claim dropped), `bd1d113` (alias-wildcard fix); the rest are docs. Nothing is in flight.
   1. Commit lineage (newest first):

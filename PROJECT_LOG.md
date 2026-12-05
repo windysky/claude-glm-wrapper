@@ -3,10 +3,12 @@
 Bounded active log for the claude-glm-wrapper installer (Claude Code wrappers for Z.AI GLM models). Newest first. Older sessions are archived verbatim under `logs/` (see Archives once rotation runs).
 
 ## Archives
+- logs/PROJECT_LOG_2026-H2.md — 2 sessions (2026-07 … 2026-07)
 - logs/PROJECT_LOG_2026-H1.md — 16 sessions (2026-02 … 2026-06)
 
 ## Session Index (active, newest first)
-- 2026-12-02 14:40 CST (Phases 22-23 — WSL offers the Windows install; 2.7.0 drops pre-GLM-5 wrappers)
+- 2026-12-02 14:43 CST (close — 2.7.0 on home)
+- 2026-12-02 14:40 CST (Phases 22-23)
 - 2026-11-28 08:49 CST (Phase 21 — GLM-5.4 wrapper, ccg default moved to 5.4)
 - 2026-10-31 11:46 CDT (Phase 20 follow-up — npm dropped, alias wildcard fixed)
 - 2026-10-31 10:19 CDT (Phase 20 — MoAI-ADK key sync, retired-key sweep)
@@ -15,10 +17,15 @@ Bounded active log for the claude-glm-wrapper installer (Claude Code wrappers fo
 - 2026-08-17 11:43 CEST (Phase 19 planning)
 - 2026-08-16 → closed 2026-08-17 06:50 CEST (Phase 18 harness code review + fix)
 - 2026-08-16 08:50 CDT (Phase 17 GLM-5.3 + consolidation)
-- 2026-07-03 00:57 CDT (Phase 16 harness review)
-- 2026-07-02 10:01 CDT
 
 ---
+
+## Session 2026-12-02 14:43 CST (close — 2.7.0 on home)
+- Coding CLI used: Claude Code CLI
+- Phase: 23 follow-up. No code change.
+- The user asked whether the Windows installer removes old `.cmd` files. Before/after on the real machine: 16 `ccg4*.cmd` at about 14:40, 0 afterwards; remaining wrappers on both sides written 14:42, so the user evidently ran the installer after the commit. `~/.claude-glm-45/46/47` still exist.
+- A throwaway-folder test of `Remove-RetiredWrappers` copied the already-clean file list, so it did not exercise removal of the 4.x names; the real before/after is the evidence.
+- Open: office, notebook; live `ccg` session not observed. No new idea to capture.
 
 ## Session 2026-12-02 14:40 CST (Phases 22-23)
 - Coding CLI used: Claude Code CLI
@@ -406,74 +413,4 @@ Post-push sanity: clean install still yields 6 wrappers / 28 aliases; pre-push h
   - Windows `install.ps1` execution unverified on a real Windows host (standing gap). Note: Windows IS present on this machine (`/mnt/c`, PS 5.1 + PS 7 both installed) — the blocker is that **WSL interop is disabled**, not the absence of Windows. Enabling it (`/etc/wsl.conf` `[interop] enabled=true` + `wsl --shutdown`) would make the gap closable.
   - The `[1m]` bracket form could not be tested against the raw API: both `glm-5.2[1m]` and `glm-5.3[1m]` return HTTP 400 "modelCode does not exist" because the bracket is a Claude-Code-side convention translated by the client. Reroute behavior for the bracket form is therefore inferred from the base model, not observed.
   - Residual risk: the reroute could be launch-window behavior that Z.AI later reverses. The smoke test will show a retired ID flipping REROUTED → PASS if that happens.
-
-## Session 2026-07-03 00:57 CDT (Phase 16 harness review)
-- Coding CLI used: Claude Code CLI (Opus 4.8)
-- Phase(s) worked on
-  - Phase 16: `/harness-hur-code-review-and-fix` — autonomous harness-driven code review of the whole project, then fix all real defects. "Fix only what is broken."
-- Harness process (proportional, hybrid team)
-  - Orchestrator did Phase 0 deep recon (read install.sh 1469L, install.ps1 1486L, smoke_test_models.sh, bin/cli.js, bin/preinstall.js, fix_hooks_config.py in full) + Phase 1 triage directly.
-  - Spawned one independent fresh-context Reviewer/Security-Auditor (evaluator-active, read-only) — it CONFIRMED the settings.json finding, surfaced the set-e false-abort I under-weighted, and confirmed the csh idempotency bug. 3 real defects.
-  - Reproduced all 3 before fixing (Rule 4). Spawned an Implementer (general-purpose) to apply the fixes to install.sh per SPEC; routed the diff back to the same auditor as Reviewer — verdict APPROVED (it executed the real patched code, not paraphrased). No self-implement / no self-review.
-- Findings & fixes (all in install.sh; install.ps1 unaffected)
-  - FIX-1 [Security]: each wrapper wrote `~/.claude-glm-*/settings.json` (plaintext Z.AI key) world-readable at mode 644 (default umask) while the wrapper scripts were `chmod 700` (SEC-01). Added `chmod 600 "$CLAUDE_HOME/settings.json"` at wrapper RUNTIME in all 10 wrapper functions (after each SETTINGS heredoc, escaped `\$` so it resolves on launch). install.ps1 not changed — `.ps1`+settings.json live under `%USERPROFILE%` (NTFS ACL-restricted); the 644 exposure is Unix-only.
-  - FIX-2 [Bug]: `check_claude_installation` ends its "continue anyway" path with a bare `return 1`; called bare in `main()` under `set -eE`+ERR trap it fired a false "Installation failed!" abort before any wrapper was created (defeating documented option 3). Changed the call site to `check_claude_installation || true` (matches the existing `|| true` guards on the detect-key calls). Function/`return 1` untouched.
-  - FIX-3 [Idempotency]: `remove_aliases_from_rc` matched only bash `alias X=` format, so csh/.cshrc `alias X 'v'` (space) lines survived and duplicated on re-run. Added one space-format `grep -vE "^alias (…names…) "` filter to the pipeline (bash format + user aliases untouched). Previously deferred (Phase 12/13); fixed now since a low-risk fix exists.
-- Files/modules/functions touched
-  - Modified: install.sh (+23/-2), package.json (2.4.1 → 2.4.2), PROJECT_HANDOFF.md, PROJECT_LOG.md
-  - Created (gitignored, local): `.moai/specs/SPEC_HARNESS_CODE_REVIEW_2026_07_02.md`
-- Key technical decisions and rationale
-  - Proportional harness (no test suite / no CI / no web UI, ~3400 LOC) — Orchestrator recon+triage directly, one independent Reviewer/Auditor, one Implementer, per Phase 10/12 precedent. Playwright/unit-baseline phases N/A.
-  - install.ps1 deliberately left unchanged for both applicable findings, with documented per-finding rationale (platform-appropriate, minimal).
-  - csh fix uses a single trailing-space ERE (matches csh space-format only; verified it does not touch bash `alias X=` nor over-match `ccg5`/`ccg52` from the `ccg` branch).
-- Problems encountered and resolutions
-  - Grep escaping subtlety: `\$` in a grep pattern matches literal `$`, so a check for the runtime `\$CLAUDE_HOME` chmod line initially returned 0; confirmed the 10 lines are correct via `grep -n` and corrected escaping. The Implementer correctly STOPPED-and-reported rather than corrupt the fix to satisfy a flawed check.
-- Items explicitly completed / resolved / superseded this session
-  - Completed: FIX-1 (settings.json chmod 600 ×10), FIX-2 (set-e continue-anyway guard), FIX-3 (csh alias dedup); v2.4.2; independent review APPROVED.
-  - Superseded: the Phase 12/13 deferral of the csh alias-cleanup idempotency gap (now fixed).
-- Verification performed
-  - `bash -n install.sh` => OK; diff = install.sh only, +23/-2.
-  - FIX-1 end-to-end: redeployed via `bash install.sh` (option 2), launched the deployed 5.2 wrapper with `claude` masked → `~/.claude-glm-52/settings.json` 644 → 600, JSON valid (6 keys, token present); wrappers still 700; all config-dir settings.json proactively hardened to 600.
-  - FIX-2 + FIX-3: reproduced the bug and the fix for each (continue→exit 0, decline→exit 1; csh 42 aliases stripped, 0 false positives, idempotent).
-  - Independent evaluator-active Reviewer executed the real patched functions: APPROVED, no regressions, no scope creep, install.ps1/README/package.json untouched.
-- Remaining open issues (unchanged)
-  - Windows `install.ps1` execution unverified on a real Windows host (standing gap).
-  - Optional: remove stale `~/.local/bin/claude-glm-5.2.bak-1000000` backup.
-  - Note: on machines other than this one, users should launch each wrapper once to re-harden its settings.json from 644 → 600.
-
-## Session 2026-07-02 10:01 CDT
-- Coding CLI used: Claude Code CLI (Opus 4.8)
-- Phase(s) worked on
-  - Phase 15: lower the GLM-5.2 wrapper's `CLAUDE_CODE_AUTO_COMPACT_WINDOW` from 1000000 to 900000. Only the 5.2 wrapper carries this var; no other wrapper touched.
-- Motivation
-  - `CLAUDE_CODE_AUTO_COMPACT_WINDOW=1000000` caused frequent "context over limit" errors: Claude Code auto-compacts at ~83% of the window (~830K), leaving only ~170K of headroom below glm-5.2's real 1M ceiling, so a single tool-heavy turn could push a request past 1M and the API rejects it. Lowering the window to 900000 makes auto-compact fire at ~747K (~250K headroom).
-  - The 83% trigger is a ceiling (lowerable, not raisable), so the WINDOW value is the correct lever. Deliberately did NOT use `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` — that percent-override knob is known-flaky (anthropics/claude-code#36381) and may not trigger reliably.
-  - Context ceilings for reference: glm-5.2 = 1M; glm-4.7/4.6 = 200K. All other wrappers set no window override and correctly rely on Claude Code's default.
-- Concrete changes implemented
-  - install.sh: both occurrences in `create_claude_glm_52_wrapper` — the `export CLAUDE_CODE_AUTO_COMPACT_WINDOW="..."` line (860) and the settings.json block line (877) — 1000000 -> 900000.
-  - install.ps1: both occurrences in `New-ClaudeGlm52Wrapper` — the `$env:CLAUDE_CODE_AUTO_COMPACT_WINDOW = "..."` line (818) and the packed settings JSON string (829) — 1000000 -> 900000.
-  - README.md line 122: documented value 1000000 -> 900000, with an added "~250K headroom below the 1M ceiling" clause.
-  - package.json: 2.4.0 -> 2.4.1.
-- Files/modules/functions touched
-  - Modified: install.sh, install.ps1, README.md, package.json, PROJECT_HANDOFF.md, PROJECT_LOG.md
-- Redeploy
-  - Re-ran `bash install.sh` (option 2: reset wrappers/aliases using existing API key; key auto-detected from existing wrapper, no key prompt) as a child bash process so the real /usr/bin/grep is used (avoids the documented Bash-tool grep-wrapper subshell footgun). Regenerated all 10 wrappers in ~/.local/bin and refreshed the ~/.bashrc alias block.
-  - Note: ~/.local/bin/claude-glm-5.2 had already been hand-patched to 900000 as a stopgap before this session; the re-run makes source and deployed consistent (installer-generated). The user's stopgap left a stale backup file ~/.local/bin/claude-glm-5.2.bak-1000000 (still contains 1000000) — inert (not on any alias path), left in place (not created by this session); optional user cleanup.
-- Key technical decisions and rationale
-  - Value-only change; no structural edits. The var remains isolated to the 5.2 wrapper (verified: only claude-glm-5.2 among live wrappers carries it).
-  - 900000 chosen to match the already-deployed stopgap. If 900K still occasionally errors on very heavy turns, 800K is the safer next step (auto-compact ~664K, ~336K headroom) — noted for a future adjustment, not applied now.
-- Problems encountered and resolutions
-  - None. Installer exited 0 ("Reset complete!"); dotfiles backed up first (~/.bashrc.bak.acw-*, ~/.bash_profile.bak.acw-*).
-- Items explicitly completed, resolved, or superseded in this session
-  - Completed: GLM-5.2 auto-compact window lowered to 900000 across install.sh + install.ps1 + README, redeployed, v2.4.1.
-  - Superseded: CLAUDE_CODE_AUTO_COMPACT_WINDOW=1000000 on the 5.2 wrapper (now 900000).
-- Verification performed
-  - `grep -rn 'AUTO_COMPACT_WINDOW' install.sh install.ps1` => only 900000 (2 per file); 0 residual `1000000` in both scripts.
-  - `bash -n install.sh` => OK.
-  - `json.load(package.json)` => 2.4.1.
-  - Deployed: `grep -n AUTO_COMPACT_WINDOW ~/.local/bin/claude-glm-5.2` => 2 lines, both 900000. No other live wrapper carries the var. `~/.bash_profile` has no installer alias block (deduped; it sources ~/.bashrc). ~/.bashrc holds ccg/ccgA/ccg52/ccg52A.
-- Remaining open issues (unchanged)
-  - Windows install.ps1 execution still unverified on a real Windows host (standing gap).
-  - One live `ccg` launch recommended to confirm the 900000 window resolves as expected inside a real Claude Code session.
-  - Optional: remove the stale ~/.local/bin/claude-glm-5.2.bak-1000000 stopgap backup.
 
