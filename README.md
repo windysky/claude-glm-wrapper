@@ -21,7 +21,7 @@ Use [Z.AI's GLM models](https://z.ai) with [Claude Code](https://www.anthropic.c
 - ⚡ **Multiple GLM models**: GLM-5.4 (default, 1M context), GLM-5.3 (1M context) and GLM-5-Turbo — the base model ID behind each shipped wrapper is verified to serve itself, not a silent stand-in
 - 🔒 **No sudo/admin required**: Installs to user's home directory
 - 🖥️ **Cross-platform**: Works on Windows, macOS, and Linux
-- 📁 **Isolated configs**: Each model uses its own config directory — no conflicts!
+- 📁 **Same Claude Code setup**: GLM sessions use your normal `~/.claude` (settings, plugins, memory, history); only the endpoint, key and model change
 - 🔧 **Shell aliases**: Quick access with simple commands
 
 ## Prerequisites
@@ -154,7 +154,7 @@ If you used one of these, the replacement is: `ccg52`/`ccg51`/`ccg5` → **`ccg`
 Each command starts a **separate Claude Code session** with different configurations:
 - `ccg`, `ccg54`, `ccg53`, and `ccg5t` use Z.AI's API with your Z.AI key
 - `claude` (and any `ccd`/`ccdD`/`claudeD` aliases you set up yourself) uses Anthropic's API with your Anthropic key — completely untouched by this installer
-- Your configurations **never conflict** — they're stored in separate directories
+- All of them share your normal `~/.claude` (settings, plugins, memory, history). A GLM wrapper sets the Z.AI endpoint, key and model only for its own process, so plain `claude` is unaffected. The per-model `~/.claude-glm-*` folders hold only a `settings.json` copy of the key that the installer reads back; despite the "Config directory" line printed at launch, Claude Code does not use them
 
 ### Basic Examples
 

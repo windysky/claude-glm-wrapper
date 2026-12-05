@@ -543,7 +543,9 @@ export ANTHROPIC_DEFAULT_OPUS_MODEL="glm-5-turbo"
 export ANTHROPIC_DEFAULT_SONNET_MODEL="glm-5-turbo"
 export ANTHROPIC_DEFAULT_HAIKU_MODEL="glm-4.7"
 
-# Use custom config directory to avoid conflicts
+# CLAUDE_HOME is not a Claude Code variable: sessions use the shared ~/.claude.
+# This folder only holds the settings.json copy below, which the installer
+# reads back as a fallback key source.
 export CLAUDE_HOME="\$HOME/.claude-glm-5-turbo"
 
 # Create config directory if it doesn't exist
@@ -604,7 +606,9 @@ export ANTHROPIC_DEFAULT_SONNET_MODEL="glm-5.3[1m]"
 export ANTHROPIC_DEFAULT_HAIKU_MODEL="glm-4.7"
 export CLAUDE_CODE_AUTO_COMPACT_WINDOW="900000"
 
-# Use custom config directory to avoid conflicts
+# CLAUDE_HOME is not a Claude Code variable: sessions use the shared ~/.claude.
+# This folder only holds the settings.json copy below, which the installer
+# reads back as a fallback key source.
 export CLAUDE_HOME="\$HOME/.claude-glm-53"
 
 # Create config directory if it doesn't exist
@@ -666,7 +670,9 @@ export ANTHROPIC_DEFAULT_SONNET_MODEL="glm-5.4[1m]"
 export ANTHROPIC_DEFAULT_HAIKU_MODEL="glm-4.7"
 export CLAUDE_CODE_AUTO_COMPACT_WINDOW="900000"
 
-# Use custom config directory to avoid conflicts
+# CLAUDE_HOME is not a Claude Code variable: sessions use the shared ~/.claude.
+# This folder only holds the settings.json copy below, which the installer
+# reads back as a fallback key source.
 export CLAUDE_HOME="\$HOME/.claude-glm-54"
 
 # Create config directory if it doesn't exist
@@ -723,8 +729,9 @@ EOF
 # Called AFTER the wrappers are (re)created, so that detect_existing_zai_api_key
 # can still recover a key from an old wrapper on an upgrading machine.
 #
-# Config directories (~/.claude-glm-52 etc.) are deliberately NOT deleted: they
-# hold the user's own Claude Code session state, not installer output.
+# Config directories (~/.claude-glm-52 etc.) are deliberately NOT deleted. Claude
+# Code never reads CLAUDE_HOME, so they hold only the wrapper-written settings.json
+# (a copy of the key), which detect_existing_zai_api_key reads as a fallback.
 remove_retired_wrappers() {
     local retired=(
         "claude-glm-5"

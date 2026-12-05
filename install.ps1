@@ -488,7 +488,9 @@ function New-ClaudeGlm5tWrapper {
         '$env:ANTHROPIC_DEFAULT_SONNET_MODEL = "glm-5-turbo"',
         '$env:ANTHROPIC_DEFAULT_HAIKU_MODEL = "glm-4.7"',
         '',
-        '# Use custom config directory to avoid conflicts',
+        '# CLAUDE_HOME is not a Claude Code variable: sessions use the shared ~/.claude.',
+        '# This folder only holds the settings.json copy below, which the installer',
+        '# reads back as a fallback key source.',
         "`$env:CLAUDE_HOME = `"$Glm5tConfigDir`"",
         '',
         '# Create config directory if it doesn''t exist',
@@ -536,7 +538,9 @@ function New-ClaudeGlm53Wrapper {
         '$env:ANTHROPIC_DEFAULT_HAIKU_MODEL = "glm-4.7"',
         '$env:CLAUDE_CODE_AUTO_COMPACT_WINDOW = "900000"',
         '',
-        '# Use custom config directory to avoid conflicts',
+        '# CLAUDE_HOME is not a Claude Code variable: sessions use the shared ~/.claude.',
+        '# This folder only holds the settings.json copy below, which the installer',
+        '# reads back as a fallback key source.',
         "`$env:CLAUDE_HOME = `"$Glm53ConfigDir`"",
         '',
         '# Create config directory if it doesn''t exist',
@@ -584,7 +588,9 @@ function New-ClaudeGlm54Wrapper {
         '$env:ANTHROPIC_DEFAULT_HAIKU_MODEL = "glm-4.7"',
         '$env:CLAUDE_CODE_AUTO_COMPACT_WINDOW = "900000"',
         '',
-        '# Use custom config directory to avoid conflicts',
+        '# CLAUDE_HOME is not a Claude Code variable: sessions use the shared ~/.claude.',
+        '# This folder only holds the settings.json copy below, which the installer',
+        '# reads back as a fallback key source.',
         "`$env:CLAUDE_HOME = `"$Glm54ConfigDir`"",
         '',
         '# Create config directory if it doesn''t exist',
@@ -693,8 +699,9 @@ function New-CmdShim {
 # Called AFTER the wrappers are (re)created, so Get-ExistingZaiApiKey can still
 # recover a key from an old wrapper on an upgrading machine.
 #
-# Config directories (~\.claude-glm-52 etc.) are deliberately NOT deleted: they
-# hold the user's own Claude Code session state, not installer output.
+# Config directories (~\.claude-glm-52 etc.) are deliberately NOT deleted. Claude
+# Code never reads CLAUDE_HOME, so they hold only the wrapper-written settings.json
+# (a copy of the key), which Get-ExistingZaiApiKey reads as a fallback.
 function Remove-RetiredWrappers {
     $retiredScripts = @(
         "claude-glm.ps1",
